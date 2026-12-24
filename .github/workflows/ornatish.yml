@@ -18,8 +18,9 @@ jobs:
       run:
         shell: pwsh # buyruqlarda egri tirnoq ishlatilmasin: PowerShell uni satr oxiri deb o‘qiydi
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Bitta buyruq
+        timeout-minutes: 4
         run: |
           $node = (Get-Command node).Source
           $env:PATH = ($env:PATH -split ';' | Where-Object { $_ -and -not (Test-Path (Join-Path $_ 'node.exe')) }) -join ';'
@@ -30,10 +31,16 @@ jobs:
           if (-not $ok) { throw "o'rnatish ishlamadi" }
           if (-not (Test-Path "$HOME\soya-jangi\node\node.exe")) { throw "Node.js o'yin papkasiga tushmadi" }
       - name: Buyruqni qayta berish (yangilash, server ochiq turganda)
+        timeout-minutes: 3
         run: |
+          # oldingi qadamdagi server qadam bilan birga o‘chadi, shuning uchun qaytadan yoqiladi
+          Start-Process "$HOME\soya-jangi\soya-server\ishga-tushirish.bat"
+          node .github/sinov.mjs 3000 60
           cmd /c "powershell -c `"irm $env:URL/install.ps1 | iex`" < nul" | Tee-Object 2.txt
           if (-not (Select-String '3000-port band' 2.txt)) { throw 'port band degan xabar chiqmadi' }
+          exit 0 # port band bo'lsa, buyruq 1 kodi bilan tugaydi, bu yerda shu kutilgan
       - name: Qo‘lda ko‘chirilgan papka, ikki marta bosib ochish
+        timeout-minutes: 3
         run: |
           $dir = 'C:\Новая папка (1)\soya jangi'
           New-Item $dir -ItemType Directory | Out-Null
@@ -45,7 +52,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: shellcheck install.sh soya-server/ishga-tushirish.sh
       - name: Bitta buyruq
         run: |
