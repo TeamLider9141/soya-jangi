@@ -1,0 +1,58 @@
+# README dagi buyruqlar Node.js siz toza kompyuterda ishlashini har o‘zgarishda tekshiradi.
+name: O‘rnatish
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  SOYA_REF: ${{ github.sha }}
+  URL: https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bitta buyruq
+        run: |
+          $node = (Get-Command node).Source
+          $env:PATH = ($env:PATH -split ';' | Where-Object { $_ -and -not (Test-Path (Join-Path $_ 'node.exe')) }) -join ';'
+          if (Get-Command node -ErrorAction SilentlyContinue) { throw 'Node.js hali ham PATH ichida' }
+          Start-Process powershell '-c', "`"irm $env:URL/install.ps1 | iex`"" -RedirectStandardOutput 1.txt -RedirectStandardError 1e.txt
+          & $node .github/sinov.mjs; $ok = $?
+          Get-Content 1.txt, 1e.txt
+          if (-not $ok) { throw 'o‘rnatish ishlamadi' }
+          if (-not (Test-Path "$HOME\soya-jangi\node\node.exe")) { throw 'Node.js o‘yin papkasiga tushmadi' }
+      - name: Buyruqni qayta berish (yangilash, server ochiq turganda)
+        run: |
+          cmd /c "powershell -c `"irm $env:URL/install.ps1 | iex`" < nul" | Tee-Object 2.txt
+          if (-not (Select-String '3000-port band' 2.txt)) { throw 'port band degan xabar chiqmadi' }
+      - name: Qo‘lda ko‘chirilgan papka, ikki marta bosib ochish
+        run: |
+          $dir = 'C:\Новая папка (1)\soya jangi'
+          New-Item $dir -ItemType Directory | Out-Null
+          Copy-Item soya-jangi.html, soya-server $dir -Recurse
+          $env:PORT = '3001'
+          Start-Process "$dir\soya-server\ishga-tushirish.bat"
+          node .github/sinov.mjs 3001 90
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: shellcheck install.sh soya-server/ishga-tushirish.sh
+      - name: Bitta buyruq
+        run: |
+          node=$(command -v node)
+          PATH=$(tr : '\n' <<<"$PATH" | while read -r p; do [ -x "$p/node" ] || echo "$p"; done | paste -sd:)
+          ! command -v node
+          (wget -qO- "$URL/install.sh" | bash) >1.txt 2>&1 &
+          "$node" .github/sinov.mjs || { cat 1.txt; exit 1; }
+          cat 1.txt
+          test -x ~/soya-jangi/node/bin/node

@@ -1,0 +1,5 @@
+* text=auto eol=lf
+# Windows fayllari bayt-baytiga saqlanadi: qaysi yo‘l bilan yuklansa ham, CRLF bilan tushadi.
+*.bat -text
+soya-server/WINDOWS.txt -text
+*.jpg binary
