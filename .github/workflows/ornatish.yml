@@ -36,7 +36,7 @@ jobs:
           # oldingi qadamdagi server qadam bilan birga o‘chadi, shuning uchun qaytadan yoqiladi
           Start-Process "$HOME\soya-jangi\soya-server\ishga-tushirish.bat"
           node .github/sinov.mjs 3000 60
-          cmd /c "powershell -c `"irm $env:URL/install.ps1 | iex`" < nul" | Tee-Object 2.txt
+          cmd /c "powershell -c `"irm $env:URL/install.ps1 | iex`" < nul 2>&1" | Tee-Object 2.txt
           if (-not (Select-String '3000-port band' 2.txt)) { throw 'port band degan xabar chiqmadi' }
           exit 0 # port band bo'lsa, buyruq 1 kodi bilan tugaydi, bu yerda shu kutilgan
       - name: Qo‘lda ko‘chirilgan papka, ikki marta bosib ochish
