@@ -25,7 +25,7 @@ jobs:
           $env:PATH = ($env:PATH -split ';' | Where-Object { $_ -and -not (Test-Path (Join-Path $_ 'node.exe')) }) -join ';'
           if (Get-Command node -ErrorAction SilentlyContinue) { throw 'Node.js hali ham PATH ichida' }
           Start-Process powershell '-c', "`"irm $env:URL/install.ps1 | iex`"" -RedirectStandardOutput 1.txt -RedirectStandardError 1e.txt
-          & $node .github/sinov.mjs; $ok = $?
+          & $node .github/sinov.mjs 3000 120; $ok = $?
           Get-Content 1.txt, 1e.txt
           if (-not $ok) { throw "o'rnatish ishlamadi" }
           if (-not (Test-Path "$HOME\soya-jangi\node\node.exe")) { throw "Node.js o'yin papkasiga tushmadi" }

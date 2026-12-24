@@ -35,7 +35,9 @@
       $line = (Invoke-RestMethod "$node/SHASUMS256.txt") -split "`n" | Where-Object { $_ -like "*-win-$arch.zip" } | Select-Object -First 1
       $sum, $file = -split $line
       Invoke-WebRequest "$node/$file" -OutFile "$tmp\node.zip" -UseBasicParsing
-      if ((Get-FileHash "$tmp\node.zip" -Algorithm SHA256).Hash -ne $sum) { throw 'Node.js fayli buzuq yuklandi. Buyruqni qayta bering.' }
+      # Get-FileHash emas: PowerShell 7 ichidan ochilgan 5.1 uni topa olmaydi
+      $hash = [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([IO.File]::ReadAllBytes("$tmp\node.zip"))) -replace '-'
+      if ($hash -ne $sum) { throw 'Node.js fayli buzuq yuklandi. Buyruqni qayta bering.' }
       [IO.Compression.ZipFile]::ExtractToDirectory("$tmp\node.zip", "$tmp\node")
       Move-Item "$tmp\node\*" "$dir\node"
     }
