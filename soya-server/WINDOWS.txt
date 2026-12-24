@@ -1,0 +1,106 @@
+﻿SOYA JANGI: WINDOWS'DA ISHGA TUSHIRISH
+
+Yolg‘iz o‘ynash uchun server kerak emas: soya-jangi.html ni ikki marta bosing.
+Quyidagilar do‘st bilan o‘ynash uchun.
+
+Kerak: Windows 10 yoki 11, birinchi safar internet, telefon va kompyuter bitta Wi-Fi'da.
+
+
+1-USUL: BITTA BUYRUQ (eng oson)
+
+   Win+R ni bosing, shu qatorni qo‘ying va Enter bosing:
+
+powershell -c "irm https://raw.githubusercontent.com/TeamLider9141/soya-jangi/main/install.ps1 | iex"
+
+   U o‘yinni foydalanuvchi papkangizdagi soya-jangi ichiga yuklaydi va serverni yoqadi.
+   Node.js bo‘lmasa, uni ham shu papkaga qo‘yadi. Qayta bersangiz, o‘yin yangilanadi.
+   Keyin pastdagi "FIREWALL RUXSATI" bo‘limiga o‘ting.
+
+
+2-USUL: QO‘LDA
+
+   1. https://nodejs.org saytidan Node.js ning LTS nusxasini yuklang (Windows Installer, .msi) va oching.
+      Hamma oynada Next, keyin Install, oxirida Finish.
+      "Automatically install the necessary tools" belgisini qo‘ymang, u kerak emas.
+
+   2. Fayllarni fleshkada yoki zip qilib o‘tkazing. Ikkalasi bitta papkada, yonma-yon tursin:
+
+         C:\soya\soya-jangi.html
+         C:\soya\soya-server\
+
+      Zip bo‘lsa, avval chiqaring: o‘ng tugma, "Extract All" ("Извлечь все").
+
+   3. soya-server papkasidagi ishga-tushirish.bat ni ikki marta bosing.
+      Birinchi safar kichik kutubxona yuklanadi, biroz kuting.
+
+      "Windows protected your PC" oynasi chiqsa:
+      "More info" ("Подробнее"), keyin "Run anyway" ("Выполнить в любом случае").
+
+
+FIREWALL RUXSATI
+
+   Server birinchi marta yoqilganda Firewall (брандмауэр) oynasi chiqadi:
+   Private va Public belgilari bo‘lsa, ikkalasini ham qo‘ying,
+   keyin "Allow access" yoki "Allow" ("Разрешить доступ" yoki "Разрешить") ni bosing.
+   Ruxsat bermasangiz, telefon ulana olmaydi.
+   Windows hisobingiz administrator bo‘lishi kerak, aks holda ruxsat kuchga kirmaydi.
+
+
+O‘YNASH
+
+   Qora oynada manzillar chiqadi, masalan:
+
+      Shu kompyuterda:  http://localhost:3000
+      Telefonda:        http://192.168.1.23:3000
+
+   Raqamlar sizda boshqacha bo‘ladi. Telefon brauzeriga "Telefonda" qatoridagi manzilni yozing.
+   Telefonda localhost ishlamaydi.
+
+   Ikkalangiz "Do‘st bilan jang" ni bosing: biringiz xona ochadi, ikkinchingiz kodni kiritadi.
+
+   O‘yin tugaguncha qora oynani yopmang va kompyuter uyquga ketmasin.
+   Serverni o‘chirish uchun shu oynani yoping.
+
+
+TELEFONDA OCHILMASA (shu tartibda tekshiring)
+
+   1. Kompyuterning o‘zida http://localhost:3000 ochiladimi? Ochilmasa, server yoqilmagan.
+
+   2. Telefon o‘sha Wi-Fi'ga ulanganmi? Ikkala qurilmada ham VPN o‘chirilgan bo‘lsin.
+
+   3. Firewall ruxsati. Win+R ni bosing, firewall.cpl deb yozib Enter bosing.
+      Chapdagi "Allow an app or feature..." ("Разрешение взаимодействия с приложением...") ni oching,
+      "Change settings" ("Изменить параметры") ni bosing. "Node.js JavaScript Runtime" qatorida
+      Private va Public belgilarini qo‘yib, OK ni bosing.
+
+      Yordam bermasa: Start'da cmd ni toping, o‘ng tugma, "Run as administrator"
+      ("Запуск от имени администратора") va shu buyruqni bering:
+
+         netsh advfirewall firewall delete rule name="Node.js JavaScript Runtime"
+
+      Keyin serverni yopib qayta oching. Windows ruxsatni yana so‘raydi, bu safar "Allow" ni bosing.
+      Antivirusning o‘z firewall'i bo‘lsa, unda ham Node.js ga ruxsat bering.
+
+   4. Qora oynada bir nechta manzil bo‘lsa, navbat bilan sinang.
+
+   5. Ish joyi, o‘quv yurti va mehmonxona Wi-Fi'si ko‘pincha qurilmalarni bir-biriga ulamaydi.
+      Bitta telefondan Wi-Fi tarqating (hotspot), kompyuterni va qolgan telefonlarni shunga ulang,
+      serverni yopib qayta oching va yangi chiqqan manzilni yozing.
+
+
+BOSHQA XATOLAR
+
+   "Node.js topilmadi"           2-usulning 1-qadamini bajaring. O‘rnatgan bo‘lsangiz, kompyuterni qayta yoqing.
+   "soya-jangi.html topilmadi"   2-usulning 2-qadamidagi joylashuvni tekshiring.
+   "3000-port band"              Server boshqa oynada ochiq, o‘shani yoping.
+
+
+BUYRUQ BILAN YOQISH (.bat ishlamasa yoki boshqa port kerak bo‘lsa)
+
+   soya-server papkasini oching, tepadagi manzil qatoriga cmd deb yozib Enter bosing. Keyin:
+
+      npm install
+      npm start
+
+   Boshqa port uchun npm start dan oldin:  set PORT=3100
+   PowerShell "running scripts is disabled" desa, yuqoridagidek cmd dan foydalaning.
