@@ -1,4 +1,4 @@
-// Soya jangi serveri: o‘yin sahifasini beradi va ikki o‘yinchini 6 xonali kod bilan bir xonaga ulaydi.
+// Soya jangi serveri: o‘yin sahifasini beradi va ikki o‘yinchini 3 xonali kod bilan bir xonaga ulaydi.
 // Jangni server hisoblamaydi: ikkala qurilma bir xil hisoblaydi, server faqat bosilgan tugmalarni uzatadi.
 // Shuning uchun bitta server yuzlab juftlikni ko‘taradi va xonalar bir-biriga ta’sir qilmaydi.
 const http = require('http'), fs = require('fs'), os = require('os'), path = require('path'), { randomInt, randomBytes } = require('crypto');
@@ -11,7 +11,8 @@ const PROXY = process.env.PROXY === '1';// server nginx kabi proksi ortida bo‘
 const PAGE = [process.env.PAGE, path.join(__dirname, 'soya-jangi.html'), path.join(__dirname, '..', 'soya-jangi.html')].find(p => p && fs.existsSync(p));
 if (!PAGE) { console.error('soya-jangi.html topilmadi. Uni soya-server papkasining yoniga yoki ichiga qo‘ying.'); process.exit(1) }
 const HEROES = 4, STYLES = ['nur', 'temir', 'qum', 'muz', 'olov', 'tun', 'chaq', 'tosh', 'boron', 'kristall'];
-const MAX_ROOMS = 2000, IDLE = 30 * 60e3, MAX_RATE = 400, MAX_WRONG = 15, MAX_WRONG_IP = 300, STUCK = 64 * 1024;
+const MAX_ROOMS = 500, IDLE = 30 * 60e3, MAX_RATE = 400, MAX_WRONG = 15, MAX_WRONG_IP = 300, STUCK = 64 * 1024;
+// MAX_ROOMS kodlar sonidan (1000 ta) ancha kam bo‘lsin: bo‘sh kod qolmasa, uni qidirish hech qachon tugamaydi.
 const HOLD_FIGHT = 25e3, HOLD_LOBBY = 180e3;// aloqasi uzilgan o‘yinchining joyi shuncha vaqt saqlanadi
 const log = s => console.log(new Date().toTimeString().slice(0, 8), s);
 
@@ -71,7 +72,7 @@ const ON = {
   new(ws) {
     if (rooms.size >= MAX_ROOMS) return send(ws, { t: 'err', m: 'Server to‘la, keyinroq urinib ko‘ring' });
     leave(ws);
-    let code; do code = String(randomInt(1e6)).padStart(6, '0'); while (rooms.has(code));
+    let code; do code = String(randomInt(1000)).padStart(3, '0'); while (rooms.has(code));
     const R = { code, p: [null, null], key: [randomBytes(12).toString('hex'), null], hold: [0, 0], cut: [0, 0], pick: [{ h: 0, s: 'nur' }, { h: 0, s: 'nur' }], ready: [false, false], play: false, cur: null, at: Date.now(), n: 0 };
     rooms.set(code, R); seat(ws, R, 0);
   },

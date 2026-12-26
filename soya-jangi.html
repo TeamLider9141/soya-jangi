@@ -180,7 +180,7 @@ body.peek #grid .off{border-color:#f6ecd640;background:#0b1030}body.peek #grid .
 <dialog id="help"><h2>Qaysi tugma nima qiladi</h2><div class="scroll"><div id="keys"></div><ul id="tips"></ul></div><button id="ok" class="main" autofocus>Tushundim</button></dialog>
 <dialog id="shop"><h2>Magazin: <span id="coins"></span> tanga</h2><div class="scroll"><div id="items"></div></div><button id="close">Yopish</button></dialog>
 <dialog id="story"><h2 id="stt"></h2><div class="scroll"><p id="sttx"></p><ol id="ladder"></ol></div><button id="stgo" class="main" autofocus></button></dialog>
-<dialog id="net"><h2 id="nett"></h2><p id="nmsg" role="status"></p><div class="scroll"><div id="nhome" class="col"><button id="nnew" class="main">Xona yaratish</button><form id="nform"><label for="ncode">Sherigingiz bergan kod</label><input id="ncode" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="000000"><button id="njoin">Kirish</button></form></div>
+<dialog id="net"><h2 id="nett"></h2><p id="nmsg" role="status"></p><div class="scroll"><div id="nhome" class="col"><button id="nnew" class="main">Xona yaratish</button><form id="nform"><label for="ncode">Sherigingiz bergan kod</label><input id="ncode" inputmode="numeric" autocomplete="off" maxlength="3" placeholder="000"><button id="njoin">Kirish</button></form></div>
 <div id="nroom"><p id="nwho"></p><div id="vs"><figure><canvas id="np0"></canvas><figcaption><b id="nn0"></b><small id="nr0"></small></figcaption></figure><span>VS</span><figure><canvas id="np1"></canvas><figcaption><b id="nn1"></b><small id="nr1"></small></figcaption></figure></div><div id="npk"><h3>Qahramon</h3><div id="nh" class="pick"></div><p id="nhi" class="hint"></p><h3>Uslub</h3><div id="ns" class="pick"></div><p id="nsi" class="hint"></p></div></div></div><div id="nfoot"><button id="netq"></button><button id="netgo" class="main"></button></div></dialog>
 <dialog id="netx"><h2>Jang to‘xtamaydi</h2><div class="scroll col"><button id="nxgo" class="main">Jangga qaytish</button><button class="mu"></button><button id="nxq">Xonadan chiqish</button></div></dialog>
 <dialog id="levels"><h2 id="lt">Bosqichlar</h2><div class="scroll"><div id="grid"></div></div><button id="lvx">Yopish</button></dialog>
@@ -959,8 +959,8 @@ pick($('ns'),S.map(k=>[glyph(STY[k].ic),STY[k].n,STY[k].c]),S.indexOf(mine.s),i=
 R.stale=stale;$('netgo').disabled=!on||!ws||(stale?R.mine!==false:R.ver===undefined);$('netgo').textContent=!on?'Sherik kutilyapti…':stale?R.mine?'Sherik yangilashi kerak':R.mine===false?'Sahifani yangilash':'Tekshirilyapti…':R.ver===undefined?'Tekshirilyapti…':R.ready[me]?'Bekor qilish':R.score[0]+R.score[1]?'Qayta jang':'Tayyorman'}
 $('duo').onclick=()=>{const web=location.protocol.startsWith('http');$('nmsg').textContent=web?'':'Bu rejim faqat server orqali ishlaydi: o‘yinni fayldan emas, server manzilidan oching.';for(const i of ['nnew','njoin','ncode'])$(i).disabled=!web;lobbyUI();show('net')};
 $('nnew').onclick=()=>link({t:'new'});
-$('nform').onsubmit=e=>{e.preventDefault();const c=$('ncode').value.replace(/\D/g,'');if(c.length!==6){$('nmsg').textContent='Kod 6 ta raqamdan iborat';return}link({t:'join',code:c})};
-$('ncode').oninput=()=>{$('ncode').value=$('ncode').value.replace(/\D/g,'').slice(0,6)};
+$('nform').onsubmit=e=>{e.preventDefault();const c=$('ncode').value.replace(/\D/g,'');if(c.length!==3){$('nmsg').textContent='Kod 3 ta raqamdan iborat';return}link({t:'join',code:c})};
+$('ncode').oninput=()=>{$('ncode').value=$('ncode').value.replace(/\D/g,'').slice(0,3)};
 $('netgo').onclick=()=>{if(room.stale){renew('');return}room.msg='';tell({t:'ready',v:!room.ready[room.me]})};
 function quit(){tell({t:'leave'});clearTimeout(dial);if(room)clearTimeout(room.lt);room=null;if(ws){const w=ws;ws=null;w.close()}}
 $('netq').onclick=()=>{if(room){quit();$('nmsg').textContent='';lobbyUI()}else $('net').close()};

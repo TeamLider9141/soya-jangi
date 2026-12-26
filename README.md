@@ -1,6 +1,6 @@
 # Soya jangi
 
-Brauzerda o‘ynaladigan jang o‘yini. Yolg‘iz 100 bosqichdan o‘ting yoki do‘stingiz bilan 6 xonali kod orqali jang qiling. Kompyuterda ham, telefonda ham ishlaydi.
+Brauzerda o‘ynaladigan jang o‘yini. Yolg‘iz 100 bosqichdan o‘ting yoki do‘stingiz bilan 3 xonali kod orqali jang qiling. Kompyuterda ham, telefonda ham ishlaydi.
 
 ![Ikki kishilik jang, kompyuterda](rasm/jang.jpg)
 
@@ -29,7 +29,7 @@ Buyruq o‘yinni uy papkangizdagi `soya-jangi` ichiga yuklaydi va serverni yoqad
 ## Do‘st bilan o‘ynash
 
 1. Server yoqilgach, terminalda ikkita manzil chiqadi: biri shu kompyuter, ikkinchisi telefon va boshqa qurilmalar uchun. Hammasi bitta Wi-Fi’da bo‘lsin.
-2. Ikkalangiz “Do‘st bilan jang” ni bosing. Biringiz xona ochadi, ikkinchingiz 6 xonali kodni kiritadi.
+2. Ikkalangiz “Do‘st bilan jang” ni bosing. Biringiz xona ochadi, ikkinchingiz 3 xonali kodni kiritadi.
 3. Jangchi va uslubni tanlab, “Tayyorman” ni bosing.
 
 Bir vaqtda ko‘p juftlik o‘ynay oladi, har birining o‘z xonasi bor. Server ochiq turgan oynani yopmang.
