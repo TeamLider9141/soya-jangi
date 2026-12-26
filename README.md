@@ -44,12 +44,28 @@ Yolg‘iz o‘ynash uchun server kerak emas: `soya-jangi.html` faylini brauzerda
 |---|---|
 | `A` `D` yoki `←` `→` | yurish |
 | `Space`, `W` yoki `↑` | sakrash |
-| `S` yoki `↓` | to‘siq |
-| `1` `2` `3` `4` `5` | musht, tepki, aylanma, pastdan zarba, supurma |
+| `Shift`, `X`, `S` yoki `↓` | to‘siq; kombo yeyayotganda bosilsa, 2 zarba evaziga qutulish |
+| `Ctrl` yoki `C` | o‘tirish, o‘tirib himoya va o‘tirib zarba |
+| `1` `2` `3` `4` `5` `6` `8` | musht, tepki, aylanma, pastdan zarba, supurma, oldinga, orqaga |
+| Raqamlar bloki `8` `2` `6` `4` `5` | tepaga, pastga, oldinga, orqaga, to‘g‘riga zarba |
+| Ikki zarba birga | qo‘l + oyoq: uloqtirish, qo‘l + qo‘l: qo‘sh musht, oyoq + oyoq: uchib tepish |
 | `Q` `E` `R` | uslub usullari: 3, 5 va 10 ta zarbadan keyin ochiladi |
 | `Esc` | pauza |
 
 Telefonda shu amallar ekrandagi tugmalarda.
+
+Ketma-ket ko‘pi bilan 4 zarba uriladi, keyin yarim soniya dam kerak (oyoq ostidagi 4 nuqta). To‘rtinchi zarba tegsa, raqib yiqiladi.
+
+## Qahramonlar
+
+Jon, tezlik va zarba yig‘indisi hammada 400: biri ko‘p bo‘lsa, boshqasi shuncha kam.
+
+| Qahramon | Jon | Tezlik | Zarba | Orqaga, oldinga, musht | O‘tirish, oldinga, tepki | Kombo |
+|---|---|---|---|---|---|---|
+| Jasur | 165 | 117% | 118% | Burgut hamlasi | Bo‘ron tepki | Musht, Tepki, Pastdan: Tong zarbasi |
+| Laylo | 155 | 127% | 118% | Soch tuzog‘i | Qaldirg‘och | Musht, Tepki, Supurma: Charxpalak |
+| Botir | 170 | 106% | 124% | Ayiq quchog‘i | Yer larzasi | Musht, Supurma, Pastdan: Tog‘ ag‘darish |
+| Sarvar | 150 | 124% | 126% | Uchar qalpoq | Qarshi zarba | Musht, Tepki, Aylanma: Qilich tepki |
 
 ![Ikki kishilik jang, telefonda](rasm/telefon.jpg)
 
