@@ -1,7 +1,7 @@
 // Soya jangi serveri: o‘yin sahifasini beradi va ikki o‘yinchini 3 xonali kod bilan bir xonaga ulaydi.
 // Jangni server hisoblamaydi: ikkala qurilma bir xil hisoblaydi, server faqat bosilgan tugmalarni uzatadi.
 // Shuning uchun bitta server yuzlab juftlikni ko‘taradi va xonalar bir-biriga ta’sir qilmaydi.
-const http = require('http'), fs = require('fs'), os = require('os'), path = require('path'), { randomInt, randomBytes } = require('crypto');
+const http = require('http'), fs = require('fs'), os = require('os'), path = require('path'), zlib = require('zlib'), { randomInt, randomBytes } = require('crypto');
 const { WebSocketServer } = require('ws');
 
 if (parseInt(process.versions.node) < 18) { console.error(`Node.js ${process.versions.node} eskirgan. https://nodejs.org saytidan LTS nusxasini o‘rnating.`); process.exit(1) }
@@ -10,6 +10,10 @@ const PORT = +process.env.PORT || 3000;
 const PROXY = process.env.PROXY === '1';// server nginx kabi proksi ortida bo‘lsa, PROXY=1 qo‘ying
 const PAGE = [process.env.PAGE, path.join(__dirname, 'soya-jangi.html'), path.join(__dirname, '..', 'soya-jangi.html')].find(p => p && fs.existsSync(p));
 if (!PAGE) { console.error('soya-jangi.html topilmadi. Uni soya-server papkasining yoniga yoki ichiga qo‘ying.'); process.exit(1) }
+// 3D qatlam fayllari sahifa yonidagi uch papkasida turadi. Faqat shu ro‘yxatdagilar beriladi.
+const UCH = [path.join(path.dirname(PAGE), 'uch'), path.join(__dirname, '..', 'uch')].find(p => fs.existsSync(p));
+const FILES = new Set(['three', 'odam', 'qiyofa', 'harakat', 'sahna', 'effekt', 'ovoz', 'yadro'].map(n => `/uch/${n}.js`)), packed = new Map();
+if (!UCH) console.error('uch papkasi topilmadi: o‘yin 2D ko‘rinishda ochiladi.');
 const HEROES = 4, STYLES = ['nur', 'temir', 'qum', 'muz', 'olov', 'tun', 'chaq', 'tosh', 'boron', 'kristall'];
 const MAX_ROOMS = 500, IDLE = 30 * 60e3, MAX_RATE = 400, MAX_WRONG = 15, MAX_WRONG_IP = 300, STUCK = 64 * 1024;
 // MAX_ROOMS kodlar sonidan (1000 ta) ancha kam bo‘lsin: bo‘sh kod qolmasa, uni qidirish hech qachon tugamaydi.
@@ -35,6 +39,23 @@ const server = http.createServer((q, r) => {
       .end(`ok, ${R.length} xona, ${R.reduce((n, x) => n + x.p.filter(Boolean).length, 0)} o‘yinchi, ${R.filter(x => x.play).length} jang ketyapti\n`);
   }
   if (u === '/favicon.ico') return r.writeHead(204).end();
+  if (UCH && FILES.has(u) && (q.method === 'GET' || q.method === 'HEAD')) {
+    const file = path.join(UCH, path.basename(u));
+    return fs.stat(file, (e, st) => {
+      if (e) return r.writeHead(404).end();
+      // Brauzer nusxani saqlaydi, lekin har ochilishda eskirmaganini so‘raydi: ikkala o‘yinchida bir xil fayl turadi.
+      const tag = `"${st.size.toString(36)}-${Math.round(st.mtimeMs).toString(36)}"`, head = { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache', etag: tag, vary: 'accept-encoding', 'x-content-type-options': 'nosniff' };
+      if (q.headers['if-none-match'] === tag) return r.writeHead(304, head).end();
+      const gz = /\bgzip\b/.test(q.headers['accept-encoding'] || ''), was = packed.get(u);
+      const give = b => r.writeHead(200, gz ? { ...head, 'content-encoding': 'gzip' } : head).end(q.method === 'HEAD' ? undefined : b);
+      if (gz && was && was.tag === tag) return give(was.b);
+      fs.readFile(file, (e, b) => {
+        if (e) return r.writeHead(500).end();
+        if (!gz) return give(b);
+        zlib.gzip(b, (e, z) => { if (e) return r.writeHead(500).end(); packed.set(u, { tag, b: z }); give(z) });
+      });
+    });
+  }
   if (u !== '/' || (q.method !== 'GET' && q.method !== 'HEAD')) return r.writeHead(404).end();
   fs.readFile(PAGE, (e, b) => {
     if (e) return r.writeHead(500).end();

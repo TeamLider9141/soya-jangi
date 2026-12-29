@@ -16,6 +16,8 @@ body{margin:0;background:var(--night);color:var(--cream);font-family:Georgia,ser
 body.fight{overflow:hidden;touch-action:none}
 canvas{position:fixed;display:block;left:calc((100vw - var(--cw))/2);top:var(--ct);width:var(--cw);height:var(--ch)}
 body:not(.fight) canvas{inset:0;width:100%;height:100%;object-fit:cover}
+#box{position:fixed;visibility:hidden;pointer-events:none;left:calc((100vw - var(--cw))/2);top:var(--ct);width:var(--cw);height:var(--ch)}
+#c3{display:none}body.u3 #c3{display:block}body.u3 :is(#c,#c3){inset:0;width:100vw;height:var(--vh);object-fit:fill}
 button{font:inherit;color:inherit;padding:12px 16px;border:1px solid #c79a4a;border-radius:10px;background:var(--indigo);cursor:pointer;touch-action:manipulation}
 button:active{background:#c79a4a;color:#111}
 button:disabled{opacity:.6;cursor:default}
@@ -169,7 +171,7 @@ body.peek #grid .off{border-color:#f6ecd640;background:#0b1030}body.peek #grid .
 </style>
 </head>
 <body>
-<canvas id="c" aria-label="Jang maydoni"></canvas>
+<canvas id="c3" aria-hidden="true"></canvas><div id="box"></div><canvas id="c" aria-label="Jang maydoni"></canvas>
 <div id="touch"><div id="mv"></div><div id="atk"></div></div>
 <button id="pause" aria-label="Pauza" title="Pauza (Esc)"><svg viewBox="0 0 20 20"><path d="M4 2h4v16H4zM12 2h4v16h-4z"/></svg></button>
 <div id="turn">Telefonni yon burasangiz, maydon kattaroq ko‘rinadi.</div>
@@ -184,6 +186,14 @@ body.peek #grid .off{border-color:#f6ecd640;background:#0b1030}body.peek #grid .
 <div id="nroom"><p id="nwho"></p><div id="vs"><figure><canvas id="np0"></canvas><figcaption><b id="nn0"></b><small id="nr0"></small></figcaption></figure><span>VS</span><figure><canvas id="np1"></canvas><figcaption><b id="nn1"></b><small id="nr1"></small></figcaption></figure></div><div id="npk"><h3>Qahramon</h3><div id="nh" class="pick"></div><p id="nhi" class="hint"></p><h3>Uslub</h3><div id="ns" class="pick"></div><p id="nsi" class="hint"></p></div></div></div><div id="nfoot"><button id="netq"></button><button id="netgo" class="main"></button></div></dialog>
 <dialog id="netx"><h2>Jang to‘xtamaydi</h2><div class="scroll col"><button id="nxgo" class="main">Jangga qaytish</button><button class="mu"></button><button id="nxq">Xonadan chiqish</button></div></dialog>
 <dialog id="levels"><h2 id="lt">Bosqichlar</h2><div class="scroll"><div id="grid"></div></div><button id="lvx">Yopish</button></dialog>
+<script src="uch/three.js"></script>
+<script src="uch/odam.js"></script>
+<script src="uch/qiyofa.js"></script>
+<script src="uch/harakat.js"></script>
+<script src="uch/sahna.js"></script>
+<script src="uch/effekt.js"></script>
+<script src="uch/ovoz.js"></script>
+<script src="uch/yadro.js"></script>
 <script>
 const $=i=>document.getElementById(i),c=$('c'),FL=760;let g=c.getContext('2d');
 const back=document.createElement('canvas');let q=Math.max(screen.width,screen.height)*devicePixelRatio>2600&&!matchMedia('(pointer:coarse)').matches?2.4:1.2;
@@ -229,7 +239,7 @@ const HITS=6,SCALE=[1,.85,.7,.6],GAIN=4,LONG=4;// zarba 6 kadr davomida tega ola
 const BREATH=4,REST=26;// nafas: ketma-ket ko‘pi bilan 4 zarba (qo‘sh zarba 2 ta), 26 kadr urmasa to‘ladi
 const HERO={skin:'#d79a6c',top:'#0e8f8a',hi:'#5fd6c6',leg:'#23305c',boot:'#5a2f1e',sash:'#f0b73f'};
 const DARK={dark:1,skin:'#2a1650',top:'#1a0d38',hi:'#9a63ff',leg:'#160b2e',boot:'#0d0620',sash:'#6a35c9'};
-let P,E,fx=[],state='menu',level=1,fist=false,foe,prize=0,wins=[0,0],shake=0,freeze=0,timer=0,combo=0,tick=0,ac;
+let U3=false,P,E,fx=[],state='menu',level=1,fist=false,foe,prize=0,wins=[0,0],shake=0,freeze=0,timer=0,combo=0,tick=0,ac;
 const keys={};
 let Z=1,CX=800,slow=0,intro=0,pops=[],si=0,mute=false,NET=null,beat=null,lastX=1,overAt=0,tap={},scene=0,train=false,haz=[];
 const D={coin:0,kuch:0,jon:0,nur:0,tayoq:0,lvl:1,dif:1,seen:0,mute:0,off:[],olov:0,muz:0,chaq:0,hero:0,own:[0],style:'nur',v:0};
@@ -292,7 +302,7 @@ $('rmenu').onclick=()=>menu();$('rshop').onclick=()=>{shop();show('shop')};
 $('setb').onclick=()=>show('set');$('setx').onclick=()=>$('set').close();
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!NET)pause()});
 for(const d of document.querySelectorAll('dialog'))if(d.id!=='paused'&&d.id!=='net')d.addEventListener('click',e=>{if(e.target!==d)return;const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()});
-let hs=1,tipY=200;new ResizeObserver(()=>{tipY=innerWidth>innerHeight?143+76800/(c.clientWidth||1600):200;hs=Math.min(1.7,Math.max(1,13*1600/32/(c.clientWidth||1600)))}).observe(c);
+let hs=1,tipY=200;new ResizeObserver(()=>{const w=$('box').clientWidth||1600;tipY=innerWidth>innerHeight?143+76800/w:200;hs=Math.min(1.7,Math.max(1,13*1600/32/w))}).observe($('box'));
 // Raqib darajasi: hp jon, dmg zarba, spd yurish, cd zarbalar oralig‘i, re usuldan qochish mahorati, sp usul ishlatish tezligi, cb kombo ehtimoli, blk to‘siq, hop sakrash, rest sakrashlar orasidagi kadr, air havodan zarba, land ustidan oshgach zarbagacha kadr
 const DIF=[{n:'Oson',hp:1,dmg:1,spd:1,cd:1,re:.3,sp:.025,cb:.1,blk:1,hop:1.2,rest:100,air:.02,land:30,coin:1},{n:'O‘rta',hp:1.5,dmg:1.3,spd:1.1,cd:.88,re:.5,sp:.045,cb:.4,blk:1.2,hop:1.6,rest:82,air:.05,land:20,coin:1},{n:'Qiyin',hp:2,dmg:1.6,spd:1.2,cd:.75,re:.7,sp:.07,cb:.55,blk:1.4,hop:2.2,rest:65,air:.1,land:12,coin:1.5}];
 if(!DIF[D.dif])D.dif=1;
@@ -305,14 +315,15 @@ d.addEventListener('keydown',e=>{const s={ArrowRight:1,ArrowLeft:-1}[e.key];if(!
 setDif(D.dif);
 const SHOP=[['kuch','Kuch: zarba kuchliroq',50,20],['jon','Jon: +20',60,20],['tayoq','Jang tayog‘i: biroz uzunroq zarba',200,1]];
 function shop(){const was=[...$('items').children].indexOf(document.activeElement);$('coins').textContent=D.coin;$('items').textContent='';for(const [k,name,base,max] of SHOP){const cost=base*(D[k]+1),full=D[k]>=max,b=el('button'),n=el('span','',name);n.append(el('small','',`Daraja ${D[k]}/${max}`+(k!=='tayoq'?`, ${D.lvl}-bosqichda ${cap(D.lvl)} gacha ishlaydi`:'')+(!full&&D.coin<cost?`, yana ${cost-D.coin} tanga kerak`:'')));b.append(n,el('b','',full?'olingan':cost+' tanga'));b.disabled=full||D.coin<cost;b.onclick=()=>{D.coin-=cost;D[k]++;save();shop()};$('items').append(b)}if(was>=0)$('items').children[was].focus()}
-function snd(f,d){if(!once('s'+f))return;try{ac=ac||new AudioContext();const t=ac.currentTime,o=ac.createOscillator(),v=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(40,t+d);v.gain.setValueAtTime(.25,t);v.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(v).connect(ac.destination);o.start();o.stop(t+d)}catch(e){}}
+// n: 3D nusxadagi ovoz nomi. Nomi yo‘q joyda ovozni voqeaning o‘zi (ev) beradi.
+function snd(f,d,n,o){if(!once('s'+f))return;if(U3){if(n)Ovoz.play(n,o);return}try{ac=ac||new AudioContext();const t=ac.currentTime,o=ac.createOscillator(),v=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(40,t+d);v.gain.setValueAtTime(.25,t);v.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(v).connect(ac.destination);o.start();o.stop(t+d)}catch(e){}}
 function man(x,face){return{x,face,y:0,vy:0,hp:100,act:null,t:0,cd:40,ch:0,arm:0,mir:0,safe:0,slow:0,ice:0,twin:0,eco:0,ecT:0,burn:0,down:0,hn:0,br:BREATH,brT:0,inp:'',inT:0,str:'',key:'',low:false,sit:false,hx:0,pull:0,dig:0,cmb:0,buf:[],jt:0,dx:0,guard:false,auto:false,hero:0,sty:'nur',ty:NTYPE,pose:[...POSE.idle]}}
 const boss=()=>!fist&&level%10===0;
 const mix=(a,b,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*k+parseInt(b.substr(i,2),16)*(1-k)).toString(16).padStart(2,'0')).join('');
 function round(){said=null;got='';P=man(500,1);P.hero=D.hero;E=man(1100,-1);E.ty=foeType();E.sty=foeSty();P.sty=D.style;const S=STY[E.sty];
 foe=fist?['Mushtchi soya','#9a63ff','#1a0d38']:boss()?[...KING[level/10-1],level===100?'#241705':S.dk]:[foeName(level),S.c,S.dk];
 const H=HEROES[D.hero];P.hp=P.max=Math.round(100*H[7]/BASE[1])+Math.min(D.jon,cap(level))*20;P.s=HSIZE[D.hero];Object.assign(HERO,lookOf(D.hero));E.hp=E.max=foeHp();E.jc=60;E.s=E.ty.s;E.hero=(level-1)%4;E.look={dark:1,skin:mix(foe[1],foe[2],.6),top:mix(foe[1],foe[2],.45),hi:foe[1],leg:mix(foe[1],foe[2],.18),boot:'#0d0620',sash:foe[1]};if(boss())E.crown=1;else if(!fist&&!train)E.gear=(level-1)%10%3;
-P.ch=E.ch=fist?0:boss()?5:3;haz=[];fx=[];combo=0;state='fight';intro=train?0:boss()&&!wins[0]&&!wins[1]?170:!wins[0]&&!wins[1]?125:90;slow=0;pops=[];dress();const sc=train?4:fist?0:land().sc;if(sc!==scene){scene=sc;paint()}snd(60,.01)}
+P.ch=E.ch=fist?0:boss()?5:3;haz=[];fx=[];combo=0;state='fight';intro=train?0:boss()&&!wins[0]&&!wins[1]?170:!wins[0]&&!wins[1]?125:90;slow=0;pops=[];dress();const sc=train?4:fist?0:land().sc;if(sc!==scene){scene=sc;paint()}if(U3){Ovoz.och();Ovoz.play('boshla')}else snd(60,.01)}
 function start(f,n,t){NET=null;train=!!t;fist=f;level=n||D.lvl;wins=[0,0];low=D.dif;clearTimeout(resT);release();body.classList.remove('over');body.classList.add('fight');body.classList.toggle('fist',fist);told={};round();if(!train&&!fist&&level%10<2&&!taleSeen.has(level)){taleSeen.add(level);tale()}}
 function menu(){NET=null;state='menu';haz=[];train=false;slow=intro=0;pops=[];P=E=null;fx=[];clearTimeout(resT);release();body.classList.remove('fight','over','fist');$('go').textContent=`Jang: ${D.lvl}-bosqich`;$('info').textContent=`${D.coin} tanga`}
 $('go').onclick=()=>start(false);$('fist').onclick=()=>start(true);$('tomenu').onclick=()=>{$('paused').close();menu()};
@@ -330,10 +341,10 @@ f.act=a;f.t=f.hit=f.conn=0}
 // Oxirgi bosilgan tugmalar izi: b orqaga, f oldinga, c o‘tirish va zarba harflari. 15 kadr jimlikdan keyin o‘chadi.
 function note(f,k){f.inp=((f.inT>0?f.inp:'')+k).slice(-4);f.inT=15}
 function trick(f){if(fist||f.sig||f.y||f.leap||f.act==='hurt'||f.ch<1||f.br<=0||(isAtk(f)&&!f.conn))return'';for(const [q,m] of TRICKS[f.hero])if(f.inp.endsWith(q))return m;return''}
-function perform(f,m){f.ch-=1;f.br=Math.max(0,f.br-2);f.brT=0;f.inp='';f.buf=[];f.act=null;f.hit=f.conn=f.st=f.hot=f.rush=0;f.safe=0;f.sig=m;f.pz='sehr';f.sc=HEROES[f.hero][4];f.dir=f.face;snd(420,.2);say(MOVES[m].n,'',f===E&&!NET?foe[1]:f.sc)}
+function perform(f,m){f.ch-=1;f.br=Math.max(0,f.br-2);f.brT=0;f.inp='';f.buf=[];f.act=null;f.hit=f.conn=f.st=f.hot=f.rush=0;f.safe=0;f.sig=m;f.pz='sehr';f.sc=HEROES[f.hero][4];f.dir=f.face;snd(420,.2,'truk',{x:f.x});say(MOVES[m].n,'',f===E&&!NET?foe[1]:f.sc)}
 // Kombodan qutulish: 2 zarba sarflanadi, uruvchi orqaga uloqtiriladi.
 function breakOut(f){const o=opp(f);if(f.act!=='hurt'||f.down||f.ice>0||f.ch<2||o.cmb<2)return false;
-f.ch-=2;f.act=null;f.buf=[];f.safe=16;f.wake=4;o.cmb=0;o.act='hurt';o.t=0;o.stun=16;o.down=0;shove(o,f,(Math.sign(o.x-f.x)||f.face)*150);shake=12;burst(f.x,FL+f.y-220,'#8ff6ff',40);snd(900,.25);pop({x:f.x,y:FL+f.y-360,n:'qutuldi!',life:45});return true}
+f.ch-=2;f.act=null;f.buf=[];f.safe=16;f.wake=4;o.cmb=0;o.act='hurt';o.t=0;o.stun=16;o.down=0;shove(o,f,(Math.sign(o.x-f.x)||f.face)*150);shake=12;if(U3)ev('qutuldi',f,o);else burst(f.x,FL+f.y-220,'#8ff6ff',40);snd(900,.25);pop({x:f.x,y:FL+f.y-360,n:'qutuldi!',life:45});return true}
 // Zarbalar navbati: ko‘pi bilan 2 ta, har biri BUF kadr eslab qolinadi. Zarba tegsa, navbatdagi kuchliroq zarba
 // tiklanishni kutmay boshlanadi (Musht > Tepki yoki Supurma > Aylanma yoki Pastdan).
 const BUF=16;
@@ -351,10 +362,10 @@ function jump(f){if(!f.y&&!f.sig&&(!f.act||f.act==='block')){f.act=null;f.low=fa
 // Chap va o‘ng birga bosilsa, oxirgi bosilgani ishlaydi.
 const dirX=()=>keys.l&&keys.r?lastX:(keys.r?1:0)-(keys.l?1:0);
 function press(k,v,t=performance.now()){keys[k]=v;if(!v||state!=='fight'||document.querySelector('dialog[open]')||(fist&&'qxzmk123'.includes(k)))return;
-if('123'.includes(k)&&P.ch<COST[k])snd(140,.08);// hali yetarli zarba yig‘ilmagan
+if('123'.includes(k)&&P.ch<COST[k])snd(140,.08,'yoq');// hali yetarli zarba yig‘ilmagan
 if(NET){NET.bits|=(BIT[k]||0)|BIT.tap;if(k==='l'||k==='r'){lastX=k==='r'?1:-1;if(t-tap[k]<260)NET.bits|=k==='r'?BIT.R:BIT.L;tap[k]=t}return}
 if(P.ice>0){P.ice-=4;P.t+=4}// muzlaganda tugma bosish muzni tezroq sindiradi
-if(k==='d'&&P.act==='hurt'&&!breakOut(P)&&E.cmb>1&&P.ch<2)snd(140,.08);
+if(k==='d'&&P.act==='hurt'&&!breakOut(P)&&E.cmb>1&&P.ch<2)snd(140,.08,'yoq');
 if(k==='c')note(P,'c');
 strike(P,k);
 if(k==='l'||k==='r'){lastX=k==='r'?1:-1;note(P,lastX===P.face?'f':'b');const n=t;if(n-tap[k]<260&&P.act!=='hurt')P.dash=k==='r'?8:-8;tap[k]=n}
@@ -374,7 +385,7 @@ if(f.jt>0){f.jt--;jump(f)}
 if(f.guard&&!f.act&&!f.y&&!f.sig)f.act='block';
 f.low=f.sit&&!f.y&&!f.sig&&(!f.act||f.act==='block'||!!(isAtk(f)&&isAtk(f).low));if(f.low)f.dash=0;
 if(!f.leap&&!f.sig&&!f.low&&(!f.act||(f.y<0&&f.act!=='hurt')))f.x+=f.dx*7*HEROES[f.hero][6]/100*(f.slow>0?.5:1)}
-function glide(f){if(f.leap)f.dash=0;if(f.dash){const s=Math.sign(f.dash);f.x+=s*20;f.dash-=s;burst(f.x-s*60,FL-40,'#5fd6c6',2)}}
+function glide(f){if(f.leap)f.dash=0;if(f.dash){const s=Math.sign(f.dash);f.x+=s*20;f.dash-=s;if(!U3)burst(f.x-s*60,FL-40,'#5fd6c6',2)}}
 // Chapda klavish, o‘ngda amal. 4 va 8 ikkala qatorda bir xil: 4 orqaga, 8 pastdan tepaga. O‘ngdagi raqamlar bloki yo‘nalish bo‘yicha: 8 tepaga, 2 pastga, 6 oldinga, 4 orqaga, 5 o‘rtadan.
 const map={1:'p',2:'q',3:'x',4:'k',5:'z',6:'m',8:'y',0:'3',space:'u',q:'1',e:'2',r:'3',f:'3',a:'l',d:'r',w:'u',s:'d',x:'d',shiftleft:'d',shiftright:'d',controlleft:'c',controlright:'c',c:'c',j:'p',k:'q',u:'x',i:'y',o:'z',p:'m',l:'k',arrowleft:'l',arrowright:'r',arrowup:'u',arrowdown:'d'};
 const NUM={1:'q',2:'z',3:'x',4:'k',5:'p',6:'m',8:'y',0:'3',7:'1',9:'2'};
@@ -392,12 +403,12 @@ addEventListener('keyup',e=>letGo(e.code||e.key));
 // Ctrl+W oynani yopadi, sahifa buni to‘xtata olmaydi. O‘tirib turgan o‘yinchidan hech bo‘lmasa so‘raladi.
 addEventListener('beforeunload',e=>{if(fighting()&&keys.c){e.preventDefault();e.returnValue=''}});
 addEventListener('blur',release);
-function burst(x,y,col,n){if(once('b'+col+n))for(let i=0;i<n;i++)fx.push({x,y,vx:(Math.random()-.5)*18,vy:(Math.random()-.7)*15,life:30+Math.random()*20,col,r:2+Math.random()*5})}
+function burst(x,y,col,n){if(once('b'+col+n)){if(U3){Effekt.burst(x,y,col,n);return}}else return;for(let i=0;i<n;i++)fx.push({x,y,vx:(Math.random()-.5)*18,vy:(Math.random()-.7)*15,life:30+Math.random()*20,col,r:2+Math.random()*5})}
 const clampX=x=>Math.max(90,Math.min(1510,x)),hits=(s,o,ahead=40,behind=130)=>{const a=(o.x-s.x)*s.d;return a<ahead&&a>-behind};
 // Raqib tomonga yaqindan sakralsa, ustidan oshib, narigi tomoniga tushadi.
 function hop(f,o,toward){if(f.act==='hurt'){f.hop=f.leap=0;return}
 if(!f.leap){const dx=o.x-f.x;if(!f.hop||!toward||f.y>=0||f.vy>-13||Math.abs(dx)>340)return;
-f.vy=-Math.sqrt(2*(290+f.y));f.lt=0;f.lT=Math.round(24-f.vy);f.leap=(Math.sign(dx)||f.face)*(Math.abs(dx)+150)/f.lT;burst(f.x,FL-10,'#d9c7a0',8);snd(420,.16)}
+f.vy=-Math.sqrt(2*(290+f.y));f.lt=0;f.lT=Math.round(24-f.vy);f.leap=(Math.sign(dx)||f.face)*(Math.abs(dx)+150)/f.lT;if(U3)ev('oshdi',f,o);else burst(f.x,FL-10,'#d9c7a0',8);snd(420,.16,'sakradi',{x:f.x})}
 f.x+=f.leap;f.lt++}
 function place(){const A=NET?F[0]:P,Z=opp(A);for(const f of [A,Z])f.x=clampX(f.x);
 for(const [f,o] of [[A,Z],[Z,A]])if(f.leap&&(f.x===90||f.x===1510)&&Math.abs(o.x-f.x)<120)o.x=clampX(o.x-Math.sign(f.leap)*6);
@@ -407,23 +418,25 @@ if(train){E.x=1000;E.y=E.vy=E.safe=E.down=0;E.hp=E.max;P.hp=P.max;if(!P.leap&&P.
 for(const [f,o] of [[A,Z],[Z,A]])if((!f.act||f.act==='block')&&!f.rush&&Math.abs(o.x-f.x)>8)f.face=Math.sign(o.x-f.x)}
 // Burchakdagi raqib surilmasa, uning o‘rniga uruvchi orqaga suriladi: burchakda cheksiz urib bo‘lmaydi.
 function shove(d,o,by,melee){const x=clampX(d.x+by),rest=d.x+by-x;d.x=x;if(melee&&rest)o.x=clampX(o.x-rest)}
+// Voqea 3D qatlamga aytiladi: zarba tegdi, to‘sildi, qaytdi. Jang hisobiga ta’sir qilmaydi.
+const ev=(k,d,o,n,a)=>{if(U3&&once('e'+k+(d===P?0:1)))Effekt.ev(k,{d,o,n,a})};
 const pop=o=>{if(once('n'+o.n))pops.push(o)};
 const sign=(d,n)=>pop({x:d.x,y:FL+d.y-340,n,life:32,s:30});// zarba nega o‘tmaganini aytadi
 function damage(d,n,guard,a){
 const o=opp(d),away=Math.sign(d.x-o.x)||-d.face,link=d.act==='hurt'||d.sig||d.y<0||d.wake>0;
 if(d.dig>.5)return false;
-if(d.safe>0){if(a)sign(d,'himoyada');return false}
-if(d.mir>0){burst(d.x-away*60,FL+d.y-230,'#ff8ae2',20);snd(1200,.25);sign(d,'qaytardi');if(!(o.mir>0))damage(o,Math.min(n*.4,o.max*.07),false);return false}
-if(a&&!a.grab&&d.sig==='s2'&&d.st>=4&&d.st<=30){d.st=44;d.pz='x';burst(d.x-away*60,FL+d.y-230,'#fff',24);snd(1000,.2);sign(d,'qaytardi');damage(o,might(d)*15,false,COUNTER);return false}
-if(d.arm>0){if(a&&(a.lo||a.grab)){d.arm=0;d.broke=1;n*=1.5;say('Zirh yorildi!','')}else{d.hp-=n*.5;shake=4;freeze=3;burst(d.x-away*60,FL+d.y-230,'#dfe8f5',10);snd(320,.12);sign(d,'zirh');return false}}
-if((a?!a.grab&&!(d.low?a.over:a.lo):guard)&&d.act==='block'){d.hp-=n*.15;shove(d,o,away*14,a);burst(d.x+d.face*60,FL+d.y-(d.low?160:230),'#9fe8ff',12);snd(500,.08);sign(d,'to‘siq');return false}
+if(d.safe>0){if(a){sign(d,'himoyada');ev('himoya',d,o)}return false}
+if(d.mir>0){U3?ev('qaytar',d,o):burst(d.x-away*60,FL+d.y-230,'#ff8ae2',20);snd(1200,.25);sign(d,'qaytardi');if(!(o.mir>0))damage(o,Math.min(n*.4,o.max*.07),false);return false}
+if(a&&!a.grab&&d.sig==='s2'&&d.st>=4&&d.st<=30){d.st=44;d.pz='x';U3?ev('qaytar',d,o):burst(d.x-away*60,FL+d.y-230,'#fff',24);snd(1000,.2);sign(d,'qaytardi');damage(o,might(d)*15,false,COUNTER);return false}
+if(d.arm>0){if(a&&(a.lo||a.grab)){d.arm=0;d.broke=1;n*=1.5;ev('yorildi',d,o);say('Zirh yorildi!','')}else{d.hp-=n*.5;shake=4;freeze=3;U3?ev('zirh',d,o):burst(d.x-away*60,FL+d.y-230,'#dfe8f5',10);snd(320,.12);sign(d,'zirh');return false}}
+if((a?!a.grab&&!(d.low?a.over:a.lo):guard)&&d.act==='block'){d.hp-=n*.15;shove(d,o,away*14,a);U3?ev('tosiq',d,o):burst(d.x+d.face*60,FL+d.y-(d.low?160:230),'#9fe8ff',12);snd(500,.08);sign(d,'to‘siq');return false}
 d.cmb=0;d.hn=link?d.hn+1:1;o.cmb=o.cmb&&link?o.cmb+1:1;o.cmbT=60;if(o===P&&!NET)combo=o.cmb;
 // 2-usul va Zo‘r zarba paytida yengil zarba to‘xtatmaydi; Aylanma, Pastdan, usul yoki to‘liq kombo to‘xtatadi.
-if(d.sig&&d.sig!=='u1'&&!(MOVES[d.sig].d&&!MOVES[d.sig].hard)&&a&&a.rank<2&&d.hn<LONG){d.hp-=n;shake=n;freeze=4;burst(d.x-away*40,FL+d.y-230,'#fff',10);pop({x:d.x,y:FL+d.y-330,n:Math.round(n),life:45});snd(220,.12);return true}
+if(d.sig&&d.sig!=='u1'&&!(MOVES[d.sig].d&&!MOVES[d.sig].hard)&&a&&a.rank<2&&d.hn<LONG){d.hp-=n;shake=n;freeze=4;U3?ev('urdi',d,o,n,a):burst(d.x-away*40,FL+d.y-230,'#fff',10);pop({x:d.x,y:FL+d.y-330,n:Math.round(n),life:45});snd(220,.12);return true}
 d.ice=0;d.hp-=n;d.act='hurt';d.t=0;d.stun=d.broke?55:a?a.stun:18;d.broke=0;
 // To‘rtinchi zarba yoki yiqituvchi zarba: raqib yerga tushadi va turib olguncha zarar olmaydi.
 if(d.hn>=LONG||(a&&a.kd)){d.hn=0;if(o.cmb>=3)pop({x:o.x,y:FL-430,n:o.cmb+' zarba!',life:50});o.cmb=0;d.down=1;d.safe=60;d.stun=46;d.vy=-9;shove(d,o,away*90,a)}
-shove(d,o,away*(a?a.push:30),a);burst(d.x,FL+d.y-230,NET||d===E?'#c39bff':'#ffb057',26);shake=Math.min(30,n+6);freeze=n>15?10:5;pop({x:d.x,y:FL+d.y-330,n:Math.round(n),life:45});snd(150,.18);if(d===P&&body.classList.contains('touch')&&navigator.vibrate&&once('v'))navigator.vibrate(12);return true}
+shove(d,o,away*(a?a.push:30),a);U3?ev('urdi',d,o,n,a):burst(d.x,FL+d.y-230,NET||d===E?'#c39bff':'#ffb057',26);shake=Math.min(30,n+6);freeze=n>15?10:5;pop({x:d.x,y:FL+d.y-330,n:Math.round(n),life:45});snd(150,.18);if(d===P&&body.classList.contains('touch')&&navigator.vibrate&&once('v'))navigator.vibrate(12);return true}
 const FOE=.65;// ikkala tomonning zarbasi endi bir vaqtda hisoblanadi, shuning uchun soyaning zarbasi biroz yumshatilgan
 const might=f=>NET?DUEL[f.hero][1]:f===P?(1+kuch()*.09)*HEROES[D.hero][8]/BASE[2]:(1+level*.012)*DIF[D.dif].dmg*E.ty.dm*FOE;
 // Tekkan zarbaning hamma oqibati: zarar, uchirish, yig‘ilgan zarbalar va egizakning takrori.
@@ -480,9 +493,9 @@ glide(P);
 hop(P,E,P.dx===side);hop(E,P,true);moves(P,E);
 place();
 if(train)P.ch=10;sigs(P);sigs(E);hazards();
-if(E.hp<=0||P.hp<=0){slow=90;shake=40;const w=E.hp<=0?0:1;wins[w]++;state=wins[w]===2?'over':'pause';timer=130;prize=0;
+if(E.hp<=0||P.hp<=0){slow=90;shake=40;ev('ko',P,E);const w=E.hp<=0?0:1;wins[w]++;state=wins[w]===2?'over':'pause';timer=130;prize=0;
  if(!w){prize=10;if(state==='over'){prize+=Math.round((40+level*10)*DIF[low].coin);if(!fist&&level===D.lvl&&level<100){D.lvl++;if(boss())got=STY[KST[level/10-1]].n}}D.coin+=prize;save()}
- if(state==='over')result(w)}
+ if(state==='over'){result(w);if(U3)Ovoz.play(w?'yengildi':'yutdi')}}
 }else if(state==='pause'&&--timer<=0)round();
 poses()}
 function poses(){
@@ -531,6 +544,7 @@ const a=ATK[f.act],j=HANDS.has(f.act)?12:20,T=f.tr||(f.tr=[]);if(a&&f.t>=a.at-3&
 g.globalCompositeOperation='lighter';g.strokeStyle=k.hi;for(let i=1;i<T.length;i++){g.globalAlpha=i/T.length*.7;g.lineWidth=i*5;g.beginPath();g.moveTo(...T[i-1]);g.lineTo(...T[i]);g.stroke()}g.globalAlpha=1;g.globalCompositeOperation='source-over';
 g.restore()}
 function paint(){
+if(U3)return;
 back.width=c.width=1600*q;back.height=c.height=900*q;
 const b=back.getContext('2d');b.scale(q,q);
 const grad=(y0,y1,a,z)=>{const G=b.createLinearGradient(0,y0,0,y1);G.addColorStop(0,a);G.addColorStop(1,z);return G};
@@ -619,7 +633,19 @@ for(const k of D.off)if(k in L)L[k]=0;
 document.querySelectorAll('.gx').forEach(b=>b.onclick=gfx);$('levels').addEventListener('close',()=>body.classList.remove('peek'));
 function text(s,x,y,size,col='#fff',al='center'){g.font=`bold ${size}px Georgia`;g.textAlign=al;g.fillStyle='#000a';g.fillText(s,x+3,y+3);g.fillStyle=col;g.fillText(s,x,y)}
 function bar(x,v,col,y,h,flip,f){g.fillStyle='#0009';g.fillRect(x,y,560,h);if(f){f.g=Math.max(v,(f.g??100)-.5);const z=560*Math.max(0,f.g)/100;g.fillStyle='#fff';g.fillRect(flip?x+560-z:x,y,z,h)}const w=560*Math.max(0,v)/100;g.fillStyle=col;g.fillRect(flip?x+560-w:x,y,w,h);g.strokeStyle='#f0b73f';g.lineWidth=3;g.strokeRect(x,y,560,h)}
+// 3D nusxada tuval butun oynani yopadi, o‘lchovlar esa eski 1600x900 joyda qoladi (#box): yozuvlar chetga chiqsa ham kesilmaydi.
+let bx={x:0,y:0,k:1};
+function fit(){const d=Math.min(devicePixelRatio||1,1.5),w=innerWidth*d|0,h=innerHeight*d|0,b=$('box').getBoundingClientRect();if(c.width!==w||c.height!==h){c.width=w;c.height=h}bx={x:b.left*d,y:b.top*d,k:b.width*d/1600};g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);g.setTransform(bx.k,0,0,bx.k,bx.x,bx.y)}
+const joyi=(x,y,z)=>Yadro.nuqta((x-800)/100,(FL-y)/100,z);
+// 3D sahna ustidagi yozuvlar: zarar soni, nafas nuqtalari, o‘z jangchingiz belgisi.
+function draw3(){preview();Yadro.kadr();if(slow>0)slow--;fit();if(!P)return;
+const z=Math.min(1.5,hs);
+if(state==='fight')for(const f of [P,E]){if(train&&f===E)continue;const J=Yadro.slots[f===P?0:1];if(!J)continue;const [x,y]=Yadro.nuqta(J.sx,0,.55);for(let i=0;i<BREATH;i++)dot(x+(i-1.5)*19*z,y+20*z,6*z,f.br<=0?'#ff5a4a':i<f.br?'#ffd35a':'#0009');
+if(f.act==='hurt'&&!f.down&&f===P&&f.ch>=2&&opp(f).cmb>1&&!(f.ice>0)){const [a,b]=Yadro.nuqta(J.sx,J.sy+4,0);text(body.classList.contains('touch')?'To‘siq: qutulish':'X: qutulish',Math.max(190,Math.min(1410,a)),Math.max(190,b),38*z,'#8ff6ff')}
+if(NET&&f===P){const [a,b]=Yadro.nuqta(J.sx,J.sy+3.95+Math.sin(tick/12)*.05,0);g.fillStyle='#8ff6ff';g.strokeStyle='#04121a';g.lineWidth=4;g.beginPath();g.moveTo(a-17*z,b);g.lineTo(a+17*z,b);g.lineTo(a,b+22*z);g.closePath();g.stroke();g.fill()}}
+for(const o of pops){o.y-=1.5;o.life--;const [x,y]=joyi(o.x,o.y,.4),big=typeof o.n==='number',t=big?Math.max(1,1+(o.life-38)*.12):1;g.globalAlpha=Math.max(0,Math.min(1,o.life/20));text(o.n,x,y,(o.s||(o.n>20?84:big?56:46))*t*z,o.c||(o.s?'#cfe9ff':o.n>20?'#ff9a4a':'#ffd35a'))}g.globalAlpha=1;pops=pops.filter(o=>o.life>0)}
 function draw(){
+if(U3)draw3();else{
 preview();
 g.setTransform(q,0,0,q,0,0);cam();g.save();g.translate(800,900);g.scale(Z,Z);g.translate(-CX,-900);g.drawImage(back,0,0,1600,900);
 for(let i=0;i<70;i++)dot((i*233+tick*(.4+i%5*.2))%1600,900-(tick*(.6+i%3*.4)+i*97)%900,1.5+i%3,'#ffc86677');
@@ -632,24 +658,24 @@ g.globalCompositeOperation='lighter';for(const p of fx)dot(p.x,p.y,p.r*p.life/40
 for(const o of pops){o.y-=1.5;o.life--;g.globalAlpha=Math.max(0,Math.min(1,o.life/20));if(o.life>33&&typeof o.n==='number'){g.strokeStyle='#fff';g.lineWidth=6;g.beginPath();g.arc(o.x,o.y+100,(46-o.life)*11,0,7);g.stroke()}text(o.n,o.x,o.y,o.s||(o.n>20?70:46),o.c||(o.s?'#cfe9ff':'#ffd35a'))}g.globalAlpha=1;pops=pops.filter(o=>o.life>0);g.globalCompositeOperation='source-over';
 g.restore();g.restore();
 over();
-if(slow>0){g.fillStyle='#000';g.fillRect(0,0,1600,90);g.fillRect(0,810,1600,90)}
+if(slow>0){g.fillStyle='#000';g.fillRect(0,0,1600,90);g.fillRect(0,810,1600,90)}}
 if(NET)netHud();else if(P){bar(40,P.hp/P.max*100,'#19b8a8',40,34,false,P);bar(1000,E.hp/E.max*100,foe[1],40,34,true,E);if(!fist){pips(40,P);if(!train)pips(1000,E,true)}
 const F=32*hs,T=36*Math.min(hs,1.5),dots=n=>'●'.repeat(n)+'○'.repeat(2-n);
-text('Siz '+dots(wins[0]),40,108+F,F,'#fff','left');text(dots(wins[1])+' '+(foe[0]),1560,108+F,F,'#fff','right');text(train?'Mashq joyi':fist?'Musht jangi':level+'-bosqich',800,39+T*.8,T);text(D.coin+' tanga',800,39+T*.8+44*hs,30*hs,'#ffd35a');
+text('Siz '+dots(wins[0]),40,108+F,F,'#fff','left');text(dots(wins[1])+' '+(foe[0]),1560,108+F,F,'#fff','right');text(train?'Mashq joyi':fist?'Musht jangi':level+'-bosqich',800,39+T*.8,T);if(!U3)text(D.coin+' tanga',800,39+T*.8+44*hs,30*hs,'#ffd35a');
 if(combo>1)text(combo+' zarba!',260,230,54,'#ffd35a')}
 meters();
 if(NET);else if(intro>0)text(intro>35?(fist?'Musht jangi':foe[0]):'JANG!',800,380,intro>35?90:160,'#ffd98a');
 if(P&&!NET&&!fist&&!train&&intro>35){const z=Math.min(hs,1.3);text(`${land().n}, ${level}-bosqich`,800,240,40*z,'#ffe9b0');text(level===100?'Hamma uslubni biladi':`${STY[E.sty].n} uslubi, ${E.ty.n}`,800,455,44*z,foe[1]);if(tier()<3&&(level===1||level===4))text(level===1?'3 zarba tegsa, 1-usul ochiladi':'Yangi: 5 zarbada 2-usul',800,510,34*z);else if(level===7)text('Yangi: 10 zarbada Zo‘r zarba',800,510,34*z)}
 if(said&&state==='fight'&&!intro){if(--said.life<=0)said=null;else{g.globalAlpha=Math.min(1,said.life/20);const z=Math.min(hs,1.3),col=said.c||foe[1];g.font=`bold ${32*z}px Georgia`;const tw=g.measureText(said.tip).width,box=(w,y,h)=>{g.fillStyle='#050817c8';g.beginPath();g.roundRect(800-w/2,y,w,h*z,14);g.fill()};
 // Kichik ekranda bu joyni pauza tugmasi yopadi: usul nomi va maslahat tugma ostida, bitta qatorda chiqadi.
-if(tipY>205){const n=said.n+(said.tip?'. ':''),a=g.measureText(n).width,x=800-(a+tw)/2;box(a+tw+48,tipY,54);text(n,x,tipY+38*z,32*z,col,'left');text(said.tip,x+a,tipY+38*z,32*z,'#fff','left')}
+if(U3||tipY>205){if(U3)tipY=innerWidth>innerHeight?196:tipY;const z=U3?Math.min(hs,1.3)*.82:Math.min(hs,1.3);g.font=`bold ${32*z}px Georgia`;const tw=g.measureText(said.tip).width;const n=said.n+(said.tip?'. ':''),a=g.measureText(n).width,x=800-(a+tw)/2;box(a+tw+48,tipY,54*z/Math.min(hs,1.3));text(n,x,tipY+38*z,32*z,col,'left');text(said.tip,x+a,tipY+38*z,32*z,'#fff','left')}
 else{box(Math.max(380*z,tw+60),200,said.tip?104:62);text(said.n,800,200+44*z,42*z,col);if(said.tip)text(said.tip,800,200+86*z,32*z)}g.globalAlpha=1}}
 if(NET)return;
 if(slow>0&&state!=='fight')text('K.O.',800,230,170,'#ff5a4a');
 if(state==='pause')text(E.hp<=0?'Raund sizniki!':'Raund soyaniki',800,360,80);
 if(state==='over'){text(wins[0]===2?'G‘alaba!':'Soya yengdi',800,360,110,'#ffd98a');if(prize)text('+'+prize+' tanga',800,440,48,'#ffd35a');if(got)text('Yangi uslub: '+got,800,300-60,52,'#8ff6ff')}}
-$('hq').textContent='Sifat: '+(q>2?'4K':'HD');
-$('hq').onclick=()=>{q=q>2?1.2:2.4;$('hq').textContent='Sifat: '+(q>2?'4K':'HD');paint()};
+const HQ=()=>$('hq').textContent='Sifat: '+(U3?['past','o‘rta','yuqori'][Yadro.tier]:q>2?'4K':'HD');
+$('hq').onclick=()=>{if(U3){Yadro.sifat(D.gq=(Yadro.tier+1)%3);save()}else{q=q>2?1.2:2.4;paint()}HQ()};
 if(document.fullscreenEnabled)$('fs').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().then(()=>body.classList.contains('touch')&&screen.orientation.lock('landscape')).catch(()=>{});else $('fs').remove();
 document.addEventListener('fullscreenchange',()=>{if($('fs'))$('fs').textContent=document.fullscreenElement?'Oynaga qaytish':'To‘liq ekran'});
 // ===== USULLAR =====
@@ -661,41 +687,41 @@ const power=(f,k)=>k*1.35*(NET?10*DUEL[f.hero][1]:f===P?(10+kuch())*HEROES[D.her
 // n: zarar, v: tezlik, e: ta'siri
 const U1={nur:{n:1.2,v:17},temir:{n:.75,v:21,e:'pull',tip:'Zanjir tortib oladi: sakrang yoki to‘siq qiling'},qum:{n:.9,v:13,e:'slow',tip:'Tegsa, sekinlashasiz: sakrang'},muz:{n:.8,v:14,e:'freeze',tip:'Tegsa, muzlaysiz: sakrang yoki to‘siq qiling'},olov:{n:.8,v:15,e:'burn',tip:'Tegsa, yonasiz: sakrang yoki to‘siq qiling'},tun:{n:.85,v:15,tip:'Xanjar orqangizdan keladi: sakrang'},chaq:{n:.85,sky:1,tip:'Yer yongan joydan qoching'},tosh:{n:1.5,v:10,tip:'Sekin, lekin og‘ir: sakrang'},boron:{n:.8,v:23,e:'lift',tip:'Juda tez: to‘siq qiling'},kristall:{n:.45,v:16,tip:'Uchta parcha ketma-ket keladi: to‘siq qiling'}};
 function effect(o,e,f){if(e==='freeze'){o.act='hurt';o.t=0;o.stun=o.ice=48}else if(e==='slow')o.slow=170;else if(e==='burn')o.burn=170;else if(e==='lift')o.vy=-15;else if(e==='pull'){o.pull=16;o.stun=32}}
-function shoot(f,o){const u=U1[f.sty];snd(700,.25);
+function shoot(f,o){const u=U1[f.sty];snd(700,.25,'u_'+f.sty,{x:f.x});
 if(u.sky){haz.push({f,k:'sky',s:f.sty,x:clampX(o.x),t:0,w:32,n:u.n});return}
 const back=f.sty==='tun',d=back?-f.face:f.face,x=back?Math.max(-30,Math.min(1630,o.x+f.face*440)):f.x+90*f.face;haz.push({f,k:'pro',s:f.sty,x,d,x0:x})}
 const MOVES={
 u1:{run(t,f,o){if(t===12||(f.sty==='kristall'&&(t===21||t===30)))shoot(f,o);return t>=(f.sty==='kristall'?40:30)}},
-zor:{tip:'Eng kuchli zarba: to‘siq qiling yoki ustidan sakrang',run(t,f){if(t===32){f.pz='p';shake=24;snd(80,.7);haz.push({f,k:'zor',s:f.sty,x:f.x+100*f.face,d:f.face})}return t>=62}},
+zor:{tip:'Eng kuchli zarba: to‘siq qiling yoki ustidan sakrang',run(t,f){if(t===32){f.pz='p';shake=24;snd(80,.7,'zor',{x:f.x});haz.push({f,k:'zor',s:f.sty,x:f.x+100*f.face,d:f.face})}return t>=62}},
 yarq:{n:'Yarqirash',tip:'Yaqinda turgan bo‘lsangiz, to‘siq qiling',run(t,f,o){if(t===36){f.hot=1;shake=10;snd(1500,.4);if(Math.abs(o.x-f.x)<420&&damage(o,power(f,.8),true))o.stun=55}return t>=62}},
-zirh:{n:'Temir zirh',tip:'Zirhni Supurma yoradi, boshqa zarba kuchsiz',run(t,f){if(t===42){f.arm=170;snd(200,.4);return true}}},
+zirh:{n:'Temir zirh',tip:'Zirhni Supurma yoradi, boshqa zarba kuchsiz',run(t,f){if(t===42){f.arm=170;snd(200,.4,'temir',{x:f.x,k:.9});return true}}},
 qum:{n:'Qum ostida',tip:'Qum do‘ngi to‘xtasa, qoching yoki to‘siq qiling',run(t,f,o){
  if(t<=30)f.dig=t/30;else if(t<=80)f.x+=Math.max(-10,Math.min(10,o.x-f.x));
- else if(t===105){f.dig=0;f.pz='y';snd(90,.4);shake=14;burst(f.x,FL-60,'#ffcf6b',40);if(Math.abs(o.x-f.x)<115&&o.y>-120&&damage(o,power(f,1.3),true))o.vy=-15}
- if(t>30&&t<105&&t%3===0)burst(f.x,FL,'#e0b060',2);return t>=135}},
+ else if(t===105){f.dig=0;f.pz='y';snd(90,.4);shake=14;if(!U3)burst(f.x,FL-60,'#ffcf6b',40);if(Math.abs(o.x-f.x)<115&&o.y>-120&&damage(o,power(f,1.3),true))o.vy=-15}
+ if(t>30&&t<105&&t%3===0&&!U3)burst(f.x,FL,'#e0b060',2);return t>=135}},
 ayoz:{n:'Muz yomg‘iri',tip:'Yerdagi ko‘k belgilardan qoching',run(t,f,o){const i=[24,38,52,66].indexOf(t);if(i>=0)haz.push({f,k:'sky',s:'muz',x:clampX(o.x+[0,150,-150,0][i]),t:0,w:36,n:.95,e:'slow'});return t>=88}},
 olov:{n:'Olov ustunlari',tip:'Yer qizargan joydan qoching',run(t,f,o){if(t===28||t===54||t===80)haz.push({f,k:'olov',s:'olov',x:clampX(o.x),t:0});return t>=100}},
-tun:{n:'Soya egizak',tip:'Egizak har zarbani takrorlaydi: uzoqroq turing',run(t,f){if(t===30){f.twin=360;burst(f.x,FL-200,'#8a7bff',40);snd(130,.5);return true}}},
+tun:{n:'Soya egizak',tip:'Egizak har zarbani takrorlaydi: uzoqroq turing',run(t,f){if(t===30){f.twin=360;U3?ev('egizak',f,f):burst(f.x,FL-200,'#8a7bff',40);snd(130,.5,'u_tun',{x:f.x});return true}}},
 chaq:{n:'Chaqmoq yugurishi',tip:'Sakrang yoki to‘siq qiling',run(t,f,o){if(t<=40){if(t===1)f.dir=f.face;return}
- if(t===41){f.rush=f.dir;f.hot=1;f.pz='q';snd(1400,.3)}
- if(f.rush){f.x=clampX(f.x+30*f.rush);burst(f.x,FL-150,'#fff27a',2);if(f.hot&&Math.abs(o.x-f.x)<95&&o.y>-90){f.hot=0;damage(o,power(f,1.4),true)}if(f.x===90||f.x===1510){f.rush=0;f.pz='block';f.st=65}return}
+ if(t===41){f.rush=f.dir;f.hot=1;f.pz='q';snd(1400,.3,'chaqmoq',{x:f.x})}
+ if(f.rush){f.x=clampX(f.x+30*f.rush);if(!U3)burst(f.x,FL-150,'#fff27a',2);if(f.hot&&Math.abs(o.x-f.x)<95&&o.y>-90){f.hot=0;damage(o,power(f,1.4),true)}if(f.x===90||f.x===1510){f.rush=0;f.pz='block';f.st=65}return}
  return t>=92}},
 tosh:{n:'Yer zilzilasi',tip:'To‘siq yordam bermaydi: to‘lqin ustidan sakrang',run(t,f){if(t===22){f.vy=-17;f.pz='jump'}
  if(t>25&&!f.y&&!f.hot){f.hot=1;f.pz='z';f.st=100;shake=30;snd(70,.6);for(const d of [-1,1])haz.push({f,k:'tosh',s:'tosh',x:f.x+60*d,d})}
  return f.hot&&f.st>=126}},
-boron:{n:'Bo‘ron girdobi',tip:'Tortayotganda ortga yuring, zarbasiga to‘siq qiling',run(t,f,o){if(t<30)return;const d=f.x-o.x;if(!f.hot){o.x+=Math.sign(d)*Math.min(6,Math.abs(d));if(t%30===0)snd(200,.4);if(t>=130||(t>34&&Math.abs(d)<200))f.hot=t}
- if(f.hot&&t===f.hot+17){f.pz='y';shake=16;snd(90,.5);burst(f.x,FL-200,'#6dffc4',50);if(Math.abs(d)<240&&damage(o,power(f,1.4),true)){o.vy=-14;o.x=clampX(o.x-Math.sign(d)*90)}}
+boron:{n:'Bo‘ron girdobi',tip:'Tortayotganda ortga yuring, zarbasiga to‘siq qiling',run(t,f,o){if(t<30)return;const d=f.x-o.x;if(!f.hot){o.x+=Math.sign(d)*Math.min(6,Math.abs(d));if(t%30===0)snd(200,.4,'u_boron',{x:f.x});if(t>=130||(t>34&&Math.abs(d)<200))f.hot=t}
+ if(f.hot&&t===f.hot+17){f.pz='y';shake=16;snd(90,.5,'portlash',{x:f.x});if(!U3)burst(f.x,FL-200,'#6dffc4',50);if(Math.abs(d)<240&&damage(o,power(f,1.4),true)){o.vy=-14;o.x=clampX(o.x-Math.sign(d)*90)}}
  return f.hot&&t>=f.hot+42}},
-kozgu:{n:'Kristall ko‘zgu',tip:'Ko‘zgu yonib tursa, urmang: zarba o‘zingizga qaytadi',run(t,f){if(t===42){f.mir=100;if(!NET)E.wary=Math.random()<DIF[D.dif].re;snd(1600,.4);return true}}},
+kozgu:{n:'Kristall ko‘zgu',tip:'Ko‘zgu yonib tursa, urmang: zarba o‘zingizga qaytadi',run(t,f){if(t===42){f.mir=100;if(!NET)E.wary=Math.random()<DIF[D.dif].re;snd(1600,.4,'qaytar',{x:f.x});return true}}},
 // Qahramon truklari. d: izoh, hard: yengil zarba to‘xtatmaydi.
 j1:{n:'Burgut hamlasi',d:'uchib borib uradi',run(t,f,o){if(t<9)return;if(t<26&&!f.hot){f.pz='p';f.x=clampX(f.x+18*f.face);if(near2(f,o,190)){f.hot=t;blow(f,o,{rank:2,dmg:16,stun:26,push:90})}}return t>=(f.hot?f.hot+16:48)}},
-j2:{n:'Bo‘ron tepki',d:'uch marta tepadi',run(t,f,o){if(t>=10&&t<=36)f.x=clampX(f.x+7*f.face);const i=[14,24,34].indexOf(t);if(i>=0){f.pz=i%2?'x':'q';snd(300,.1);if(near2(f,o,235))blow(f,o,{rank:1,dmg:i<2?6:9,stun:i<2?20:27,push:i<2?14:110})}return t>=56}},
-l1:{n:'Soch tuzog‘i',d:'uzoqdan ushlab, oldingizga tortadi',run(t,f,o){if(t===14)f.pz='p';if(t===16){snd(800,.15);if(near2(f,o,440)&&blow(f,o,{rank:1,dmg:12,stun:34,push:0})&&!o.down)o.pull=16}return t>=36}},
+j2:{n:'Bo‘ron tepki',d:'uch marta tepadi',run(t,f,o){if(t>=10&&t<=36)f.x=clampX(f.x+7*f.face);const i=[14,24,34].indexOf(t);if(i>=0){f.pz=i%2?'x':'q';snd(300,.1,'silta',{x:f.x,k:.6});if(near2(f,o,235))blow(f,o,{rank:1,dmg:i<2?6:9,stun:i<2?20:27,push:i<2?14:110})}return t>=56}},
+l1:{n:'Soch tuzog‘i',d:'uzoqdan ushlab, oldingizga tortadi',run(t,f,o){if(t===14)f.pz='p';if(t===16){snd(800,.15,'silta',{x:f.x,k:.8});if(near2(f,o,440)&&blow(f,o,{rank:1,dmg:12,stun:34,push:0})&&!o.down)o.pull=16}return t>=36}},
 l2:{n:'Qaldirg‘och',d:'raqib ustidan oshib, orqasidan tepadi',run(t,f,o){if(t===5){const d=Math.sign(o.x-f.x)||f.face;f.rush=d;f.hx=Math.max(-28,Math.min(28,(o.x+d*165-f.x)/18));f.vy=-10;f.pz='jump'}
  if(t>5&&t<=23)f.x=clampX(f.x+f.hx);if(t===24){f.rush=0;f.face=Math.sign(o.x-f.x)||f.face;f.pz='q'}if(t===29&&near2(f,o,250))blow(f,o,{rank:2,dmg:16,stun:26,push:60});return t>=48}},
 b1:{n:'Ayiq quchog‘i',d:'yengil zarbaga qaramay borib uloqtiradi',hard:1,run(t,f,o){if(t<8)return;if(t<30&&!f.hot){f.pz='t';f.x=clampX(f.x+11*f.face);if(near2(f,o,160)&&!o.y&&!o.low&&o.act!=='hurt'){f.hot=t;blow(f,o,{rank:2,dmg:17,grab:1,kd:1,stun:30,push:80})}}return t>=(f.hot?f.hot+20:58)}},
-b2:{n:'Yer larzasi',d:'ikki tomonga ham yiqitadi, sakrab qochiladi',run(t,f,o){if(t===8)f.pz='tosh';if(t===22){f.pz='z';shake=22;snd(70,.5);burst(f.x+130,FL-20,'#d9a06a',16);burst(f.x-130,FL-20,'#d9a06a',16);if(Math.abs(o.x-f.x)<330&&o.y>-30)blow(f,o,{rank:2,dmg:12,lo:1,kd:1,stun:30,push:40})}return t>=50}},
-s1:{n:'Uchar qalpoq',d:'borib qaytadi, ikki marta tegishi mumkin; o‘tirgan odamga tegmaydi',run(t,f){if(t===12){f.pz='p';snd(600,.2);haz.push({f,k:'hat',s:f.sty,x:f.x+80*f.face,d:f.face,t:0,h:0})}return t>=32}},
+b2:{n:'Yer larzasi',d:'ikki tomonga ham yiqitadi, sakrab qochiladi',run(t,f,o){if(t===8)f.pz='tosh';if(t===22){f.pz='z';shake=22;snd(70,.5);if(!U3){burst(f.x+130,FL-20,'#d9a06a',16);burst(f.x-130,FL-20,'#d9a06a',16)}if(Math.abs(o.x-f.x)<330&&o.y>-30)blow(f,o,{rank:2,dmg:12,lo:1,kd:1,stun:30,push:40})}return t>=50}},
+s1:{n:'Uchar qalpoq',d:'borib qaytadi, ikki marta tegishi mumkin; o‘tirgan odamga tegmaydi',run(t,f){if(t===12){f.pz='p';snd(600,.2,'silta',{x:f.x,k:.7});haz.push({f,k:'hat',s:f.sty,x:f.x+80*f.face,d:f.face,t:0,h:0})}return t>=32}},
 s2:{n:'Qarshi zarba',d:'shu payt urgan raqibning o‘zi zarba yeydi',run(t,f){if(t===2)f.pz='block';if(t===31)f.pz='idle';return t>=58}}};
 // mv: ikkinchi usul kaliti, u: birinchi usul nomi, z: zo‘r zarba nomi, ic: tugma belgisi
 const STY={
@@ -733,14 +759,14 @@ const foeName=l=>l%10?LANDS[(l-1)/10|0].f[(l-1)%10%3]:KING[l/10-1][0];
 let said=null,told={},got='';const say=(n,tip,c)=>{if(once('t'+n))said={n,tip,c,life:110}};
 const canCast=(f,i)=>!fist&&i<=tier()&&f.ch>=COST[i]&&!f.sig&&f.act!=='hurt'&&!f.y&&!f.leap&&!opp(f).down&&(!f.act||f.act==='block'||f.conn);
 // Kombo ustidan ishlatilsa, usul ulanib ketadi: raqib Zo‘r zarba boshlanguncha gangib turadi, lekin zarar 0,7 barobar.
-function cast(f,i){f.ch-=COST[i];if(i===3&&f.conn&&opp(f).act==='hurt')opp(f).stun+=24;f.act=null;f.hit=f.conn=f.st=f.hot=0;f.sig=i===1?'u1':i===2?STY[f.sty].mv:'zor';f.pz=i===1?'p':'sehr';f.sc=STY[f.sty].c;snd(i===3?120:260,i===3?.7:.35);if(i===3&&once('slow'))slow=22;
+function cast(f,i){f.ch-=COST[i];if(i===3&&f.conn&&opp(f).act==='hurt')opp(f).stun+=24;f.act=null;f.hit=f.conn=f.st=f.hot=0;f.sig=i===1?'u1':i===2?STY[f.sty].mv:'zor';f.pz=i===1?'p':'sehr';f.sc=STY[f.sty].c;snd(i===3?120:260,i===3?.7:.35,i===3?'yigish':'usul',{x:f.x,k:i/3});if(i===3&&once('slow'))slow=22;
 if(f===E){const n=uName(f.sty,i);say(n,told[n]?'':i===1?U1[f.sty].tip||'Sakrang yoki to‘siq qiling':MOVES[f.sig].tip,f.sc);told[n]=1;if(f.sig==='tun')said.life=55}}
 function stopSig(f){f.sig=null;f.dig=f.rush=0;if(!NET&&f===E&&boss()&&level===100)E.sty=foeSty()}
 // Usulning har kadri. Boshlanishida Aylanma, Pastdan yoki boshqa usul tegsa buziladi va sarflangan zarbalar kuyadi.
 function sigs(f){const o=opp(f);f.arm--;f.mir--;f.safe--;f.slow--;f.ice--;f.twin--;
 if(isAtk(f)||f.sig)f.brT=0;else if(++f.brT>=REST)f.br=BREATH;
-if(f.ecT>0&&--f.ecT===0){const n=f.eco;f.eco=0;if(f.hp>0){f.hp-=n;burst(f.x,FL+f.y-210,'#9a7bff',16);snd(190,.14);pop({x:f.x+50,y:FL+f.y-270,n:'+'+Math.max(1,Math.round(n)),life:40,c:'#c3b0ff'})}}
-if(f.burn-->0&&f.burn%25===0&&f.hp>1){f.hp=Math.max(1,f.hp-f.max*.008);burst(f.x,FL+f.y-200,'#ff7a3d',5)}
+if(f.ecT>0&&--f.ecT===0){const n=f.eco;f.eco=0;if(f.hp>0){f.hp-=n;burst(f.x,FL+f.y-210,'#9a7bff',16);snd(190,.14,'urdi',{x:f.x,k:.3});pop({x:f.x+50,y:FL+f.y-270,n:'+'+Math.max(1,Math.round(n)),life:40,c:'#c3b0ff'})}}
+if(f.burn-->0&&f.burn%25===0&&f.hp>1){f.hp=Math.max(1,f.hp-f.max*.008);if(!U3)burst(f.x,FL+f.y-200,'#ff7a3d',5)}
 if(f.pull-->0){const d=o.x-f.x;if(Math.abs(d)>140)f.x+=Math.sign(d)*Math.min(45,Math.abs(d)-140)}
 if(!f.sig)return;if(f.act==='hurt'){stopSig(f);return}if(f.act)return;f.st++;
 if(f.sig!=='u1'&&f.sig!=='zor'&&!MOVES[f.sig].d&&f.st<=16&&Math.abs(f.x-o.x)<400){const d=Math.sign(f.x-o.x)||1,x=f.x+d*15;f.x=clampX(x);if(f.x!==x)o.x=clampX(o.x+f.x-x)}// orqaga chekinib boshlaydi, burchakda esa raqibni itaradi
@@ -750,7 +776,7 @@ if(h.k==='olov'||h.k==='sky'){const w=h.w||42,L=h.k==='sky'?10:22;h.t++;if(h.t==
 if(h.k==='hat'){const b=++h.t>18;h.x+=(b?-22:22)*h.d;if(free&&h.h!==(b?2:1)&&!o.low&&o.y>-90&&Math.abs(o.x-h.x)<70){h.h=b?2:1;blow(h.f,o,{rank:1,dmg:6,stun:20,push:20})}return b?h.t<60&&(h.x-h.f.x)*h.d>30:h.x>-60&&h.x<1660}
 const u=U1[h.s];h.x+=(h.k==='tosh'?12:h.k==='zor'?24:u.v)*h.d;
 if(free&&hits(h,o,50,60)&&o.y>(h.k==='tosh'?-45:h.k==='zor'?-150:-90)){
- if(o.mir>0&&h.k!=='tosh'){h.f=o;h.d*=-1;h.x0=h.x;h.ai=0;snd(1200,.25);return true}
+ if(o.mir>0&&h.k!=='tosh'){h.f=o;h.d*=-1;h.x0=h.x;h.ai=0;snd(1200,.25,'qaytar',{x:h.x});return true}
  if(h.k==='tosh')hurtBy(1.3,false);else if(h.k==='zor')hurtBy(3,true,u.e);else hurtBy(u.n,true,u.e);return false}
 return h.x>-60&&h.x<1660})}
 // Raqib ham o‘yinchining usullaridan qochadi: mahorati (re) darajaga bog‘liq.
@@ -812,7 +838,7 @@ const l=$('ladder');l.textContent='';if(!end)for(let n=i*10+10;n>i*10;n--){const
 $('stgo').textContent=end?'Davom etish':'Jangga';show('story')}
 function cam(){let z=1,x=800;if(P){z=Math.max(1,Math.min(1.28,1.36-Math.abs(E.x-P.x)/2600,860/(480-Math.min(P.y,E.y))));x=(P.x+E.x)/2;if(slow>0){z=1.42;slow--}}else{z=1.25;x=640}Z+=(z-Z)*.07;const h=800/Z;CX+=(x-CX)*.1;CX=Math.max(h,Math.min(1600-h,CX))}
 function tone(f,end,d,v,type){const t=ac.currentTime,o=ac.createOscillator(),a=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(end,t+d);a.gain.setValueAtTime(v,t);a.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(a).connect(ac.destination);o.start();o.stop(t+d)}
-setInterval(()=>{if(!ac||mute||state!=='fight'||document.hidden||document.querySelector('dialog[open]'))return;const i=si++%16,n=[294,0,311,370,0,392,370,0,440,0,392,370,311,0,294,0][i];if(i%8===0||i===11)tone(120,35,.25,.3,'sine');if(i%8===4)tone(240,80,.1,.08,'square');if(n)tone(n,n*.98,.3,.07,'triangle')},170);
+setInterval(()=>{if(U3){const o=!!document.querySelector('dialog[open]');Ovoz.musiqa({on:!mute&&!document.hidden,jang:state==='fight'&&!o,sc:P?scene:0,tez:boss()&&P?116:P?106:88});return}if(!ac||mute||state!=='fight'||document.hidden||document.querySelector('dialog[open]'))return;const i=si++%16,n=[294,0,311,370,0,392,370,0,440,0,392,370,311,0,294,0][i];if(i%8===0||i===11)tone(120,35,.25,.3,'sine');if(i%8===4)tone(240,80,.1,.08,'square');if(n)tone(n,n*.98,.3,.07,'triangle')},150);
 const mus=document.querySelectorAll('.mu'),musText=()=>mus.forEach(b=>b.textContent=mute?'Musiqa: o‘chiq':'Musiqa: yoniq');mus.forEach(b=>b.onclick=()=>{mute=!mute;D.mute=+mute;save();musText()});musText();
 // ===== IKKI KISHILIK JANG =====
 // Ikkala qurilma bir xil jangni o‘zi hisoblaydi, tarmoqdan faqat tugmalar o‘tadi. Raqibning tugmasi kechiksa,
@@ -847,7 +873,7 @@ for(const f of O){glide(f);hop(f,opp(f),f.dx===(Math.sign(opp(f).x-f.x)||f.face)
 moves(...O);
 place();for(const f of O)sigs(f);hazards();NET.clock--;
 const [a,z]=F,d=[a.hp<=0,z.hp<=0];if(d[0]||d[1]||NET.clock<=0){const r=a.hp/a.max-z.hp/z.max;NET.w=d[0]&&d[1]||(!d[0]&&!d[1]&&!r)?-1:d[0]||(!d[1]&&r<0)?1:0;
-if(NET.w>=0)wins[NET.w]++;state=NET.w>=0&&wins[NET.w]===2?'over':'pause';timer=130;NET.end=NET.n;if(once('ko')){slow=90;shake=40}}}
+if(NET.w>=0)wins[NET.w]++;state=NET.w>=0&&wins[NET.w]===2?'over':'pause';timer=130;NET.end=NET.n;if(once('ko')){slow=90;shake=40;ev('ko',P,E)}}}
 // Ovoz va uchqunlar qayta hisoblashda takrorlanmasin.
 function once(k){if(!NET||!NET.sim)return true;const n=NET.n;if(NET.re){for(let i=-3;i<=3;i++){const s=NET.seen[(n+i)&(RING-1)];if(s&&s.n===n+i&&s.k.has(k))return false}NET.fresh=true}
 let s=NET.seen[n&(RING-1)];if(!s||s.n!==n)s=NET.seen[n&(RING-1)]={n,k:new Set};s.k.add(k);return true}
@@ -889,12 +915,13 @@ train=fist=false;level=1;combo=0;wins=[0,0];told={};said=null;got='';prize=0;fx=
 const z=()=>Array(LAG).fill(0);NET={id:m.id,me:room.me,pick:m.pick,n:0,last:LAG-1,in:[z(),z()],used:[],snap:[],seen:[],fix:1e9,chk:60,sent:LAG-1,idle:0,fr:0,t0:performance.now(),mine:new Map,theirs:new Map,bits:0,wait:0,redo:0,rn:0,rt:0,done:false,sim:false,re:false,clock:ROUND,w:-1};
 F=[man(500,1),man(1100,-1)];P=F[NET.me];E=F[1-NET.me];netRound();
 Object.assign(HERO,wear(m.pick,NET.me));E.look=wear(m.pick,1-NET.me);foe=['Raqib',E.look.hi,'#1a0d38'];
-body.classList.remove('over','fist');body.classList.add('fight');dress();if(m.scene!==scene){scene=m.scene;paint()}snd(60,.01);room.was=m.id;acc=0;last=performance.now();pulse()}
+body.classList.remove('over','fist');body.classList.add('fight');dress();if(m.scene!==scene){scene=m.scene;paint()}if(U3){Ovoz.och();Ovoz.play('boshla');Yadro.yangi()}else snd(60,.01);room.was=m.id;acc=0;last=performance.now();pulse()}
 // Ikkalasi bir qahramonni tanlasa, xonaga ikkinchi kirgan boshqa kiyim va niqobda chiqadi.
 const twin=(p,i)=>i===1&&p[0].h===p[1].h,wear=(p,i)=>lookOf(p[i].h,twin(p,i)),called=(p,i)=>(twin(p,i)?'Tungi ':'')+HEROES[p[i].h][0];
 // Tanlov oynasidagi ikki jangchi: o‘yindagi chizuvchining o‘zi kichik maydonga chizadi.
 const stand=[man(0,1),man(0,-1)];
 function preview(){const R=room;if(!R||!R.pick||!$('net').open)return;const main=g;[0,1].forEach(i=>{const cv=$('np'+i),d=Math.min(2,devicePixelRatio||1),w=cv.clientWidth*d|0,h=cv.clientHeight*d|0;if(!w)return;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+if(U3){Yadro.namoyish(i,cv.getContext('2d'),w,h,R.pick[i].h,wear(R.pick,i),R.ready[i],R.on[i]);return}
 g=cv.getContext('2d');const k=h/440,f=stand[i],s=STY[R.pick[i].s];g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);g.setTransform(k,0,0,k,w/2,h-(FL+28)*k);
 if(!R.on[i]){g.globalAlpha=.25}else lamp(0,FL-170,230,s.c+'66');f.hero=R.pick[i].h;f.s=HSIZE[f.hero];const t=POSE[R.ready[i]?'sehr':'idle'];f.pose=f.pose.map((v,j)=>v+(t[j]+(j<14&&j%2?Math.sin(tick/20)*4:0)-v)*.2);fighter(f,wear(R.pick,i));g.globalAlpha=1});g=main}
 function netEnd(t,w,why){if(!NET)return;const N=NET;tell({t:'over',why,n:N.n,wait:N.idle,rtt:Math.round(rtt),fps:Math.round(N.fr/(performance.now()-N.t0)*1000)});if(w>=0&&room)room.score[w]++;$('netx').close();menu();if(room){room.msg=t;lobbyUI();show('net')}}
@@ -940,7 +967,7 @@ if(ws&&ws.hi&&performance.now()-ws.at>12e3){const w=ws;w.onclose=null;offline();
 let moving=false,asked='';
 function renew(v){try{sessionStorage.setItem('soyaUp',v);sessionStorage.setItem('soyaRoom',JSON.stringify({code:room.code,key:room.key}))}catch(e){}moving=true;location.reload()}
 async function newest(R){const q=R.code+'/'+R.ver;if(asked===q)return;asked=q;R.mine=undefined;let v;
-try{const t=await(await fetch(location.pathname,{cache:'no-store'})).text();v=hash(new DOMParser().parseFromString(t,'text/html').querySelector('script').textContent)}catch(e){}
+try{const t=await(await fetch(location.pathname,{cache:'no-store'})).text();v=hash(new DOMParser().parseFromString(t,'text/html').querySelector('script:not([src])').textContent)}catch(e){}
 if(room!==R)return;let tried=null;try{tried=sessionStorage.getItem('soyaUp')}catch(e){}
 if(v!==undefined&&v!==VER&&tried!==String(v)&&!NET){renew(v);return}
 R.mine=v===VER;if(!NET)lobbyUI()}
@@ -969,7 +996,7 @@ $('nxgo').onclick=()=>$('netx').close();$('nxq').onclick=()=>{quit();$('netx').c
 let last=0,acc=0,lastF=0,eT=0,eA=[],eS=0,eP=0,eX=0;
 // Qurilma ulgurmasa, eng og‘ir qatlamlar navbat bilan o‘chadi (Grafika oynasidan qayta yoqsa bo‘ladi). Do‘st bilan jangda kompyuterda ham ishlaydi.
 const HEAVY=['post','tex','rain','fog','light','shade'];
-function ease(ms){if(!(NET||body.classList.contains('touch'))||state!=='fight'||document.hidden||ms>4000){eT=0;eA=[];return}
+function ease(ms){if(U3||!(NET||body.classList.contains('touch'))||state!=='fight'||document.hidden||ms>4000){eT=0;eA=[];return}
 // O‘rtadagi qiymat olinadi: bir martalik tiqilish grafikani behuda o‘chirmasin.
 eT+=ms;eA.push(ms);if(eT<700||eA.length<3)return;const a=eA.sort((x,y)=>x-y)[eA.length>>1];eT=0;eA=[];if(a<25){eS=0;return}
 // Ekranning o‘zi sekundiga 30 kadr bo‘lsa, o‘chirishdan foyda yo‘q: ikki marta foyda bermasa, to‘xtaydi.
@@ -978,6 +1005,9 @@ let n=a>140?9:a>45?3:1;for(const k of HEAVY)if(L[k]&&n>0){L[k]=0;n--}
 if(n>0&&q>.8){q=.8;paint()}}
 function advance(t){const d=t-last;if(d<=0)return;last=t;acc+=Math.min(NET?1000:100,d)*(NET?pace():slow>0?.35:1);while(acc>16.6){acc-=16.6;NET?netStep():step()}}
 function loop(t){requestAnimationFrame(loop);ease(t-lastF);lastF=t;advance(NET?performance.now():t);if(NET)NET.fr++;draw()}
+// 3D ochilsa, 2D chizuvchi ishlamaydi. WebGL2 bo‘lmagan qurilmada yoki uch papkasi topilmasa, o‘yin eski ko‘rinishda davom etadi.
+if(D.v3!==1){D.v3=1;D.off=[];for(const k in L)L[k]=1}
+if(typeof Yadro!=='undefined'&&typeof THREE!=='undefined'&&!/[?&]2d\b/.test(location.search)){const zaif=matchMedia('(pointer:coarse)').matches,t=D.gq??(zaif?(navigator.deviceMemory||4)>=4&&(navigator.hardwareConcurrency||4)>=6?1:0:(navigator.hardwareConcurrency||4)>=6?2:1);U3=Yadro.init($('c3'),t);body.classList.toggle('u3',U3)}HQ();
 paint();requestAnimationFrame(loop);if(!comeBack()&&!D.seen)help();
 </script>
 </body>
