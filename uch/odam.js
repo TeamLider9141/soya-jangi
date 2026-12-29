@@ -113,10 +113,11 @@ function etik(o,b,c,top=.62){net({h:.024,rough:.5,pat:4,p:mir((s,i)=>{const z=s*
 cut:(x,y)=>max(.004-y,y-top-.03),tr:(x,y)=>y-top-.012,col:(x,y)=>y<.035?mixc(c.boot,'#000000',.55):c.boot},o)}
 // Kamzul: gavda atrofida qalin qobiq. o‘yiq: yoqa, hem: etak, eng: yeng uzunligi (0 yo‘q, 1 tirsak, 2 bilak)
 function kamzul(o,b,c,{hem=1.46,v=2.2,vw=.42,yeng=0,qalin=.05,slit=0,pat=1,flare=.1,yoqa=2.78,rough=.85,metal=0}={}){
-const w=(b.w||1),J=joints(b),n=w-1,p=[...torso(b,qalin),el([-.01,1.66,0],[.335+flare*.5+n*.2,.4,.43+flare*.8+n*.2],PEL,.12),...mir((s,i)=>[rc([.0,1.66,s*.2],[.035,1.12,s*.25],.265+n*.08,.25+flare*.35+n*.06,i+TH,.1),fat(arm(b,s,i).del,yeng?qalin-.004:.036)])];
+const w=(b.w||1),J=joints(b),n=w-1,p=[...torso(b,qalin),el([-.01,1.66,0],[.335+flare*.5+n*.2,.4,.43+flare*.8+n*.2],PEL,.12),...mir((s,i)=>[rc([.0,1.66,s*.2],[.035,1.12,s*.25],.265+n*.08,.25+flare*.35+n*.06,i+TH,.1),fat(arm(b,s,i).del,yeng?qalin-.004:.05)])];
 const cut=(x,y,z)=>{let g=max(hem-y,y-yoqa-sm(.2,.32,abs(z))*.5);if(x>-.05&&v)g=max(g,min((y-v)*vw-abs(z),x+.05)*.9);if(slit&&y<slit)g=max(g,min((slit-y)*.4,.035+(slit-y)*.12-abs(z)));return g};
-const arm0=(x,y,z)=>{const s=z<0?-1:1,A=J.arm(s);return yeng||y<2.25?-1:s*z>A.S[2]*s-.05?((y-A.S[1])*A.D[1]+(z-A.S[2])*A.D[2])-.125:-1};
-net({h:.025,soft:15,rough,metal,pat,p,mod:(x,y,z,d)=>d+.010*noise(x*6,y*9+x*4,z*6)+.007*noise(x*14,y*19,z*14)+(y<1.85?.02*sin(Math.atan2(z,x+.02)*9)*sm(1.85,hem,y):0),cut,tr:(x,y,z)=>max(cut(x,y,z),arm0(x,y,z)),col:c.top},o);
+const elka=(x,y,z)=>{const A=J.arm(z<0?-1:1),a=x-A.S[0],b=y-A.S[1],c=z-A.S[2];return .026*sm(.075,.012,a*a+b*b+c*c)};
+const arm0=(x,y,z)=>{const s=z<0?-1:1,A=J.arm(s);if(yeng||y<2.25||s*z<A.S[2]*s-.05)return -1;const u=(y-A.S[1])*A.D[1]+(z-A.S[2])*A.D[2],a=y-A.S[1]-A.D[1]*u,b=z-A.S[2]-A.D[2]*u,c=x-A.S[0];return a*a+b*b+c*c<.05?u-.125:-1};
+net({h:.025,soft:15,rough,metal,pat,p,mod:(x,y,z,d)=>d-(yeng?0:elka(x,y,z))+.010*noise(x*6,y*9+x*4,z*6)+.007*noise(x*14,y*19,z*14)+(y<1.85?.02*sin(Math.atan2(z,x+.02)*9)*sm(1.85,hem,y):0),cut,tr:(x,y,z)=>max(cut(x,y,z),arm0(x,y,z)),col:c.top},o);
 if(yeng){const lim=yeng>1?1.05:.54,U=(x,y,z)=>{const s=z<0?-1:1,A=J.arm(s);return(y-A.S[1])*A.D[1]+(z-A.S[2])*A.D[2]};net({h:.024,soft:18,rough,metal,pat,p:mir((s,i)=>{const a=arm(b,s,i),q=[fat(a.del,qalin-.012),fat(a.up,qalin+.018),fat(a.bi,qalin+.012),fat(a.tri,qalin+.012)];if(yeng>1)q.push(fat(a.elb,qalin+.03),fat(a.fo,qalin+.02),fat(a.wr,qalin+.045));else q.push(fat(a.elb,qalin+.025));return q}),
 mod:(x,y,z,d)=>{const u=U(x,y,z);return d+.011*sin(u*44+noise(x*5,y*5,z*5)*3)*sm(.2,.5,u)+.008*noise(x*12,y*14,z*12)},cut:(x,y,z)=>U(x,y,z)-lim,tr:(x,y,z)=>U(x,y,z)-lim,col:c.top},o)}}
 function belbog(o,b,c,y=1.95,h=.085,r=.075){const w=b.w||1;net({h:.022,rough:.75,pat:1,p:torso(b,r).slice(0,4).concat(el([.02+(w-1)*.12,2.0,0],[.255+(w-1)*.32,.3,.32+(w-1)*.22],SPN,.1)),mod:(x,Y,z,d)=>d+.008*sin(Y*85+x*9+noise(x*4,Y*4,z*4)*3),cut:(x,Y)=>abs(Y-y+x*.05)-h,col:c.sash},o)}

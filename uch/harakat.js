@@ -38,9 +38,9 @@ if(uL.y<.5)diffuseColor.rgb=tr?uTrim:vColor;if(uL.x<.5)diffuseColor.rgb=vec3(.32
 diffuseColor.rgb*=mix(vec3(.30,.24,.30),vec3(1.),vMat.z);`)
 .replace('#include <roughnessmap_fragment>','float roughnessFactor=tr?.42:clamp(vMat.x+(pt==7?(n3(bp*vec3(15.,60.,15.))-.5)*.25:0.),.04,1.);')
 .replace('#include <metalnessmap_fragment>','float metalnessFactor=tr?max(.55,vMat.y):vMat.y;')
-.replace('#include <normal_fragment_maps>',`{vec3 tw=abs(vN0)+.001;tw/=tw.x+tw.y+tw.z;bool wv=pt==1||pt==2||pt==3;float sc=wv?4.4:pt==6?6.:3.;
+.replace('#include <normal_fragment_maps>',`{float nl=dot(normal,normal);if(!(nl>.2&&nl<4.)){normal=normalize(vViewPosition);nonPerturbedNormal=normal;}vec3 tw=abs(vN0)+.001;tw/=tw.x+tw.y+tw.z;bool wv=pt==1||pt==2||pt==3;float sc=wv?4.4:pt==6?6.:3.;
 vec4 dt=texture2D(uDet,bp.zy*sc)*tw.x+texture2D(uDet,bp.xz*sc)*tw.y+texture2D(uDet,bp.xy*sc)*tw.z;vec2 dn=(wv?dt.xy:dt.zw)*2.-1.;float ka=wv?.5:pt==6?.16:pt==4?.75:pt==10?1.1:pt==9?.8:.28;
-vec3 T=normalize(cross(normal,vec3(.13,1.,.21))),Bt=cross(normal,T);normal=normalize(normal+(T*dn.x+Bt*dn.y)*ka);}`)
+vec3 T=cross(normal,vec3(.13,1.,.21));T/=max(length(T),1e-3);vec3 Bt=cross(normal,T);normal=normalize(normal+(T*dn.x+Bt*dn.y)*ka);}`)
 .replace('#include <emissivemap_fragment>',`if(oc)discard;float fr=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),3.4);
 totalEmissiveRadiance+=diffuseColor.rgb*vGl.x*(.85+.15*sin(uT*3.+bp.y*4.))+uRim*fr*(.55+.45*vMat.z)+uFlash*(.35+fr*1.6)+uHi*pr*5.;
 if(uIce>0.){diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.45,.8,1.),uIce*.75);roughnessFactor=mix(roughnessFactor,.08,uIce);totalEmissiveRadiance+=vec3(.12,.4,.6)*uIce*(fr*1.4+.12);}

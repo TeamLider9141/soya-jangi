@@ -323,7 +323,7 @@ const mix=(a,b,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*k+pa
 function round(){said=null;got='';P=man(500,1);P.hero=D.hero;E=man(1100,-1);E.ty=foeType();E.sty=foeSty();P.sty=D.style;const S=STY[E.sty];
 foe=fist?['Mushtchi soya','#9a63ff','#1a0d38']:boss()?[...KING[level/10-1],level===100?'#241705':S.dk]:[foeName(level),S.c,S.dk];
 const H=HEROES[D.hero];P.hp=P.max=Math.round(100*H[7]/BASE[1])+Math.min(D.jon,cap(level))*20;P.s=HSIZE[D.hero];Object.assign(HERO,lookOf(D.hero));E.hp=E.max=foeHp();E.jc=60;E.s=E.ty.s;E.hero=(level-1)%4;E.look={dark:1,skin:mix(foe[1],foe[2],.6),top:mix(foe[1],foe[2],.45),hi:foe[1],leg:mix(foe[1],foe[2],.18),boot:'#0d0620',sash:foe[1]};if(boss())E.crown=1;else if(!fist&&!train)E.gear=(level-1)%10%3;
-P.ch=E.ch=fist?0:boss()?5:3;haz=[];fx=[];combo=0;state='fight';intro=train?0:boss()&&!wins[0]&&!wins[1]?170:!wins[0]&&!wins[1]?125:90;slow=0;pops=[];dress();const sc=train?4:fist?0:land().sc;if(sc!==scene){scene=sc;paint()}if(U3){Ovoz.och();Ovoz.play('boshla')}else snd(60,.01)}
+P.ch=E.ch=fist?0:boss()?5:3;haz=[];fx=[];combo=0;state='fight';if(U3)Yadro.yangi();intro=train?0:boss()&&!wins[0]&&!wins[1]?170:!wins[0]&&!wins[1]?125:90;slow=0;pops=[];dress();const sc=train?4:fist?0:land().sc;if(sc!==scene){scene=sc;paint()}if(U3){Ovoz.och();Ovoz.play('boshla')}else snd(60,.01)}
 function start(f,n,t){NET=null;train=!!t;fist=f;level=n||D.lvl;wins=[0,0];low=D.dif;clearTimeout(resT);release();body.classList.remove('over');body.classList.add('fight');body.classList.toggle('fist',fist);told={};round();if(!train&&!fist&&level%10<2&&!taleSeen.has(level)){taleSeen.add(level);tale()}}
 function menu(){NET=null;state='menu';haz=[];train=false;slow=intro=0;pops=[];P=E=null;fx=[];clearTimeout(resT);release();body.classList.remove('fight','over','fist');$('go').textContent=`Jang: ${D.lvl}-bosqich`;$('info').textContent=`${D.coin} tanga`}
 $('go').onclick=()=>start(false);$('fist').onclick=()=>start(true);$('tomenu').onclick=()=>{$('paused').close();menu()};
@@ -640,10 +640,10 @@ const joyi=(x,y,z)=>Yadro.nuqta((x-800)/100,(FL-y)/100,z);
 // 3D sahna ustidagi yozuvlar: zarar soni, nafas nuqtalari, o‘z jangchingiz belgisi.
 function draw3(){preview();Yadro.kadr();if(slow>0)slow--;fit();if(!P)return;
 const z=Math.min(1.5,hs);
-if(state==='fight')for(const f of [P,E]){if(train&&f===E)continue;const J=Yadro.slots[f===P?0:1];if(!J)continue;const [x,y]=Yadro.nuqta(J.sx,0,.55);for(let i=0;i<BREATH;i++)dot(x+(i-1.5)*19*z,y+20*z,6*z,f.br<=0?'#ff5a4a':i<f.br?'#ffd35a':'#0009');
+if(state==='fight')for(const f of [P,E]){if(train&&f===E)continue;const J=Yadro.slots[f===P?0:1];if(!J)continue;const [x,y]=Yadro.nuqta(J.sx,0,.55);for(let i=0;i<BREATH;i++)dot(x+(i-1.5)*19*z,Math.min(y+20*z,832),6*z,f.br<=0?'#ff5a4a':i<f.br?'#ffd35a':'#0009');
 if(f.act==='hurt'&&!f.down&&f===P&&f.ch>=2&&opp(f).cmb>1&&!(f.ice>0)){const [a,b]=Yadro.nuqta(J.sx,J.sy+4,0);text(body.classList.contains('touch')?'To‘siq: qutulish':'X: qutulish',Math.max(190,Math.min(1410,a)),Math.max(190,b),38*z,'#8ff6ff')}
 if(NET&&f===P){const [a,b]=Yadro.nuqta(J.sx,J.sy+3.95+Math.sin(tick/12)*.05,0);g.fillStyle='#8ff6ff';g.strokeStyle='#04121a';g.lineWidth=4;g.beginPath();g.moveTo(a-17*z,b);g.lineTo(a+17*z,b);g.lineTo(a,b+22*z);g.closePath();g.stroke();g.fill()}}
-for(const o of pops){o.y-=1.5;o.life--;const [x,y]=joyi(o.x,o.y,.4),big=typeof o.n==='number',t=big?Math.max(1,1+(o.life-38)*.12):1;g.globalAlpha=Math.max(0,Math.min(1,o.life/20));text(o.n,x,y,(o.s||(o.n>20?84:big?56:46))*t*z,o.c||(o.s?'#cfe9ff':o.n>20?'#ff9a4a':'#ffd35a'))}g.globalAlpha=1;pops=pops.filter(o=>o.life>0)}
+for(const o of pops){o.y-=1.5;o.life--;let [x,y]=joyi(o.x,o.y,.4);y=Math.max(y,215-(46-o.life)*.7);const big=typeof o.n==='number',t=big?Math.max(1,1+(o.life-38)*.12):1;g.globalAlpha=Math.max(0,Math.min(1,o.life/20));text(o.n,x,y,(o.s||(o.n>20?84:big?56:46))*t*z,o.c||(o.s?'#cfe9ff':o.n>20?'#ff9a4a':'#ffd35a'))}g.globalAlpha=1;pops=pops.filter(o=>o.life>0)}
 function draw(){
 if(U3)draw3();else{
 preview();
