@@ -246,8 +246,8 @@ return`<svg viewBox="${x0} ${y0} ${w} ${h}" aria-hidden="true"><g ${s} stroke="c
 const glyph=(d,a='')=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" ${a}/></svg>`,LINE='fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"';
 // [amal, nomi, klavishlar, izoh, belgi]
 const BTN=[['l','Chapga','A ←','yurish',glyph('M17 2 5 12l12 10z')],['r','O‘ngga','D →','yurish',glyph('M7 2l12 10L7 22z')],['u','Sakrash','Space W ↑','havodan zarba kuchliroq',figure('jump')],['d','To‘siq','Shift X S','bosib turing: himoya. Kombo yeyayotganda bossangiz, 2 zarba evaziga qutulasiz',figure('block')],['c','O‘tirish','Ctrl C','Musht va Aylanma tepadan o‘tadi; o‘tirib urish boshqa zarba beradi',figure('sit')],
-['p','Musht','1 J Num5','eng tez zarba',figure('p')],['q','Tepki','2 K Num1','uzoqroq yetadi',figure('q')],['x','Aylanma','3 U Num3','sekin, lekin eng kuchli tepki',figure('x')],['y','Pastdan','4 I Num8','raqibni havoga uchiradi',figure('y')],['z','Supurma','5 O Num2','tik to‘siqni yoradi',figure('z')],
-['m','Oldinga','6 P Num6','oldinga bosib uradi, o‘tirgan to‘siqni yoradi',figure('m')],['k','Orqaga','8 L Num4','chekinib uradi: raqib havoga uradi',figure('k')],
+['p','Musht','1 J Num5','eng tez zarba',figure('p')],['q','Tepki','2 K Num1','uzoqroq yetadi',figure('q')],['x','Aylanma','3 U Num3','sekin, lekin eng kuchli tepki',figure('x')],['k','Orqaga','4 L Num4','chekinib uradi: raqib havoga uradi',figure('k')],['z','Supurma','5 O Num2','tik to‘siqni yoradi',figure('z')],
+['m','Oldinga','6 P Num6','oldinga bosib uradi, o‘tirgan to‘siqni yoradi',figure('m')],['y','Pastdan','8 I Num8','raqibni havoga uchiradi',figure('y')],
 ['1','1-usul','Q Num7','3 ta zarba yig‘ilsa ochiladi',glyph('M14 1 4 14h7l-2 9 11-14h-7z')],['2','2-usul','E Num9','5 ta zarba yig‘ilsa ochiladi',glyph('M14 1 4 14h7l-2 9 11-14h-7z')],['3','Zo‘r zarba','R F Num0','10 ta zarba yig‘ilsa ochiladi',glyph('M14 1 4 14h7l-2 9 11-14h-7z')]];
 const B={},body=document.body,held=new Map(),codes=new Map();
 for(const [k,n,ks,,ic] of BTN){const b=B[k]=el('button');b.dataset.k=k;b.tabIndex=-1;b.setAttribute('aria-label',n);b.innerHTML=ic;b.append(el('kbd','',ks.split(' ')[0]),el('span','n',n));if('s123'.includes(k))b.append(el('span','wait'),el('span','sec'));$('lrudc'.includes(k)?'mv':'atk').append(b)}
@@ -375,8 +375,8 @@ if(f.guard&&!f.act&&!f.y&&!f.sig)f.act='block';
 f.low=f.sit&&!f.y&&!f.sig&&(!f.act||f.act==='block'||!!(isAtk(f)&&isAtk(f).low));if(f.low)f.dash=0;
 if(!f.leap&&!f.sig&&!f.low&&(!f.act||(f.y<0&&f.act!=='hurt')))f.x+=f.dx*7*HEROES[f.hero][6]/100*(f.slow>0?.5:1)}
 function glide(f){if(f.leap)f.dash=0;if(f.dash){const s=Math.sign(f.dash);f.x+=s*20;f.dash-=s;burst(f.x-s*60,FL-40,'#5fd6c6',2)}}
-// Chapda klavish, o‘ngda amal. O‘ngdagi raqamlar bloki yo‘nalish bo‘yicha: 8 tepaga, 2 pastga, 6 oldinga, 4 orqaga, 5 o‘rtadan.
-const map={1:'p',2:'q',3:'x',4:'y',5:'z',6:'m',8:'k',0:'3',space:'u',q:'1',e:'2',r:'3',f:'3',a:'l',d:'r',w:'u',s:'d',x:'d',shiftleft:'d',shiftright:'d',controlleft:'c',controlright:'c',c:'c',j:'p',k:'q',u:'x',i:'y',o:'z',p:'m',l:'k',arrowleft:'l',arrowright:'r',arrowup:'u',arrowdown:'d'};
+// Chapda klavish, o‘ngda amal. 4 va 8 ikkala qatorda bir xil: 4 orqaga, 8 pastdan tepaga. O‘ngdagi raqamlar bloki yo‘nalish bo‘yicha: 8 tepaga, 2 pastga, 6 oldinga, 4 orqaga, 5 o‘rtadan.
+const map={1:'p',2:'q',3:'x',4:'k',5:'z',6:'m',8:'y',0:'3',space:'u',q:'1',e:'2',r:'3',f:'3',a:'l',d:'r',w:'u',s:'d',x:'d',shiftleft:'d',shiftright:'d',controlleft:'c',controlright:'c',c:'c',j:'p',k:'q',u:'x',i:'y',o:'z',p:'m',l:'k',arrowleft:'l',arrowright:'r',arrowup:'u',arrowdown:'d'};
 const NUM={1:'q',2:'z',3:'x',4:'k',5:'p',6:'m',8:'y',0:'3',7:'1',9:'2'};
 const keyOf=e=>e.code.startsWith('Numpad')?NUM[e.code.slice(6)]:map[e.code.replace(/^(Key|Digit)/,'').toLowerCase()]||map[e.key.toLowerCase()];
 addEventListener('keydown',e=>{if(e.metaKey||e.altKey||(e.ctrlKey&&!fighting())||document.querySelector('dialog[open]'))return;
