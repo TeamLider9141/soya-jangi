@@ -4,7 +4,11 @@
 
 ## Laptopda birinchi ish
 
-Foydalanuvchi "davom et" desa, avval shular tekshiriladi va natija bir necha qatorda aytiladi:
+Loyiha laptopda oldindan bor, birinchi marta o'sha yerda yaratilgan. Qayta yuklab olinmaydi, mavjud papkada ishlanadi.
+
+Avval laptopdagi o'zgarishlar saqlanadi: `git status`, `git stash list` va `git log --branches --not --remotes --oneline` ko'riladi. Commit qilinmagan yoki GitHub'da yo'q ish topilsa, u o'chirilmaydi: foydalanuvchiga ko'rsatiladi va alohida branchga commit qilinadi. `reset --hard`, `clean` va `checkout -- .` ishlatilmaydi. Keyin `git fetch` va `git switch davom`.
+
+So'ng shular tekshiriladi va natija bir necha qatorda aytiladi:
 
 1. Tizim, xotira (RAM), bo'sh joy, videokarta.
 2. `git`, `node` (20.11+), Chrome, `ffmpeg` bormi. Yo'g'i uchun o'rnatishga ruxsat so'raladi.
