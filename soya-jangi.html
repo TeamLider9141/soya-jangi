@@ -93,6 +93,7 @@ body:not(.touch) [data-k].on{background:#c79a4a;color:#170b05}
 
 body.fight:not(.over) #pause{display:grid;place-items:center;position:fixed;z-index:1;left:50%;top:calc(var(--ct) + var(--ch)*.15);width:48px;height:48px;padding:0;transform:translateX(-50%);border:1.5px solid #f6ecd66b;border-radius:50%;background:#0b1030a6}
 #pause svg{width:20px;fill:currentColor}
+body.ko #pause{visibility:hidden}
 @media(orientation:portrait){body.fight:not(.over) #pause{left:auto;right:calc(var(--sr) + 12px);top:calc(var(--st) + 8px);transform:none}
 body.fight.touch:not(.over) #turn{display:block;position:fixed;left:16px;right:16px;top:calc(var(--ct) + var(--ch) + 14px);text-align:center;font:14px/1.4 var(--ui);color:#f6ecd6b3}}
 body.over #res{display:flex;position:fixed;left:50%;top:calc(var(--ct) + var(--ch)*.55);transform:translateX(-50%);gap:10px;max-width:calc(100vw - 24px)}
@@ -327,7 +328,10 @@ function round(){said=null;got='';P=man(500,1);P.hero=D.hero;E=man(1100,-1);E.ty
 foe=fist?['Mushtchi soya','#9a63ff','#1a0d38']:boss()?[...KING[level/10-1],level===100?'#241705':S.dk]:[foeName(level),S.c,S.dk];
 const H=HEROES[D.hero];P.hp=P.max=Math.round(100*H[7]/BASE[1])+Math.min(D.jon,cap(level))*20;P.s=HSIZE[D.hero];Object.assign(HERO,lookOf(D.hero));E.hp=E.max=foeHp();E.jc=60;E.s=E.ty.s;E.hero=(level-1)%4;E.look={dark:1,skin:mix(foe[1],foe[2],.6),top:mix(foe[1],foe[2],.45),hi:foe[1],leg:mix(foe[1],foe[2],.18),boot:'#0d0620',sash:foe[1]};if(boss())E.crown=1;else if(!fist&&!train)E.gear=(level-1)%10%3;
 P.ch=E.ch=fist?0:boss()?5:3;haz=[];fx=[];combo=0;state='fight';if(U3)Yadro.yangi();intro=train?0:boss()&&!wins[0]&&!wins[1]?170:!wins[0]&&!wins[1]?125:90;slow=0;pops=[];dress();const sc=train?4:fist?0:land().sc;if(sc!==scene){scene=sc;paint()}if(U3){Ovoz.och();Ovoz.play('boshla')}else snd(60,.01)}
-function start(f,n,t){NET=null;train=!!t;fist=f;level=n||D.lvl;wins=[0,0];low=D.dif;clearTimeout(resT);release();body.classList.remove('over');body.classList.add('fight');body.classList.toggle('fist',fist);told={};round();if(!train&&!fist&&level%10<2&&!taleSeen.has(level)){taleSeen.add(level);tale()}}
+let ilk=false;
+function start(f,n,t){NET=null;train=!!t;fist=f;level=n||D.lvl;wins=[0,0];low=D.dif;clearTimeout(resT);release();body.classList.remove('over');body.classList.add('fight');body.classList.toggle('fist',fist);told={};round();if(!train&&!fist&&level%10<2&&!taleSeen.has(level)){taleSeen.add(level);tale()}
+// Birinchi jang: uzun yordam oynasi o‘rniga kirish yozuviga bitta qator qo‘shiladi va u uzoqroq turadi
+ilk=!D.seen&&!train&&!fist;if(ilk){D.seen=1;save();intro=260}}
 function menu(){NET=null;state='menu';haz=[];train=false;slow=intro=0;pops=[];P=E=null;fx=[];clearTimeout(resT);release();body.classList.remove('fight','over','fist');$('go').textContent=`Jang: ${D.lvl}-bosqich`;$('info').textContent=`${D.coin} tanga`}
 $('go').onclick=()=>start(false);$('fist').onclick=()=>start(true);$('tomenu').onclick=()=>{$('paused').close();menu()};
 $('next').onclick=()=>start(fist,fist?0:wins[0]===2?Math.min(100,level+1):level);
@@ -647,7 +651,12 @@ if(state==='fight')for(const f of [P,E]){if(train&&f===E)continue;const J=Yadro.
 if(f.act==='hurt'&&!f.down&&f===P&&f.ch>=2&&opp(f).cmb>1&&!(f.ice>0)){const [a,b]=Yadro.nuqta(J.sx,J.sy+4,0);text(body.classList.contains('touch')?'To‘siq: qutulish':'X: qutulish',Math.max(190,Math.min(1410,a)),Math.max(275,b),38*z,'#8ff6ff')}
 if(NET&&f===P){const [a,b]=Yadro.nuqta(J.sx,J.sy+3.95+Math.sin(tick/12)*.05,0);g.fillStyle='#8ff6ff';g.strokeStyle='#04121a';g.lineWidth=4;g.beginPath();g.moveTo(a-17*z,b);g.lineTo(a+17*z,b);g.lineTo(a,b+22*z);g.closePath();g.stroke();g.fill()}}
 for(const o of pops){o.y-=1.5;o.life--;let [x,y]=joyi(o.x,o.y,.4);y=Math.max(y,215-(46-o.life)*.7);const big=typeof o.n==='number',t=big?Math.max(1,1+(o.life-38)*.12):1;g.globalAlpha=Math.max(0,Math.min(1,o.life/20));text(o.n,x,y,(o.s||(o.n>20?84:big?56:46))*t*z,o.c||(o.s?'#cfe9ff':o.n>20?'#ff9a4a':'#ffd35a'))}g.globalAlpha=1;pops=pops.filter(o=>o.life>0)}
+let koda=false;
+// 3D da g‘olib kameraga qaraydi: raund yozuvi yotiq ekranda oyoqlar oldida, tik ekranda bosh ustida turadi
+const raundY=()=>!U3?360:innerWidth>innerHeight?700:235;
 function draw(){
+// K.O. va raund yozuvi chiqqanda pauza tugmasi ustida turmasin (Esc ishlayveradi)
+const ko=!!P&&(state==='pause'||state==='over'&&slow>0);if(ko!==koda)body.classList.toggle('ko',koda=ko);
 if(U3)draw3();else{
 preview();
 g.setTransform(q,0,0,q,0,0);cam();g.save();g.translate(800,900);g.scale(Z,Z);g.translate(-CX,-900);g.drawImage(back,0,0,1600,900);
@@ -670,14 +679,14 @@ meters();
 // 3D kirishda kamera qirolni o‘ng tomonga oladi, yozuv chapda turadi va yuzini yopmaydi.
 const ix=U3&&intro>35&&!wins[0]&&!wins[1]&&innerWidth>innerHeight?800-250*Math.min(1,Math.max(0,(intro-35)/60)):800;
 if(NET);else if(intro>0)text(intro>35?(fist?'Musht jangi':foe[0]):'JANG!',ix,380,intro>35?90:160,'#ffd98a');
-if(P&&!NET&&!fist&&!train&&intro>35){const z=Math.min(hs,1.3);text(`${land().n}, ${level}-bosqich`,ix,240,40*z,'#ffe9b0');text(level===100?'Hamma uslubni biladi':`${STY[E.sty].n} uslubi, ${E.ty.n}`,ix,455,44*z,foe[1]);if(tier()<3&&(level===1||level===4))text(level===1?'3 zarba tegsa, 1-usul ochiladi':'Yangi: 5 zarbada 2-usul',ix,510,34*z);else if(level===7)text('Yangi: 10 zarbada Zo‘r zarba',ix,510,34*z)}
+if(P&&!NET&&!fist&&!train&&intro>35){const z=Math.min(hs,1.3);text(`${land().n}, ${level}-bosqich`,ix,240,40*z,'#ffe9b0');text(level===100?'Hamma uslubni biladi':`${STY[E.sty].n} uslubi, ${E.ty.n}`,ix,455,44*z,foe[1]);if(ilk&&!wins[0]&&!wins[1])text('Tugmalar izohi: pauza oynasida',ix,565,34*z,'#8ff6ff');if(tier()<3&&(level===1||level===4))text(level===1?'3 zarba tegsa, 1-usul ochiladi':'Yangi: 5 zarbada 2-usul',ix,510,34*z);else if(level===7)text('Yangi: 10 zarbada Zo‘r zarba',ix,510,34*z)}
 if(said&&state==='fight'&&!intro){if(--said.life<=0)said=null;else{g.globalAlpha=Math.min(1,said.life/20);const z=Math.min(hs,1.3),col=said.c||foe[1];g.font=`bold ${32*z}px Georgia`;const tw=g.measureText(said.tip).width,box=(w,y,h)=>{g.fillStyle='#050817c8';g.beginPath();g.roundRect(800-w/2,y,w,h*z,14);g.fill()};
 // Kichik ekranda bu joyni pauza tugmasi yopadi: usul nomi va maslahat tugma ostida, bitta qatorda chiqadi.
 if(U3||tipY>205){if(U3)tipY=innerWidth>innerHeight?196:tipY;const z=U3?Math.min(hs,1.3)*.82:Math.min(hs,1.3);g.font=`bold ${32*z}px Georgia`;const tw=g.measureText(said.tip).width;const n=said.n+(said.tip?'. ':''),a=g.measureText(n).width,x=800-(a+tw)/2;box(a+tw+48,tipY,54*z/Math.min(hs,1.3));text(n,x,tipY+38*z,32*z,col,'left');text(said.tip,x+a,tipY+38*z,32*z,'#fff','left')}
 else{box(Math.max(380*z,tw+60),200,said.tip?104:62);text(said.n,800,200+44*z,42*z,col);if(said.tip)text(said.tip,800,200+86*z,32*z)}g.globalAlpha=1}}
 if(NET)return;
 if(slow>0&&state!=='fight')text('K.O.',800,230,170,'#ff5a4a');
-if(state==='pause')text(E.hp<=0?'Raund sizniki!':'Raund soyaniki',800,360,80);
+if(state==='pause'&&!(U3&&slow>0))text(E.hp<=0?'Raund sizniki!':'Raund soyaniki',800,raundY(),80);
 // 3D da avval K.O., keyin natija: g‘olib o‘ngda turadi, yozuv va tugmalar chapda.
 if(state==='over'&&!(U3&&slow>0)){const x=U3&&innerWidth>innerHeight?470:800;text(wins[0]===2?'G‘alaba!':'Soya yengdi',x,360,110,'#ffd98a');if(prize)text('+'+prize+' tanga',x,440,48,'#ffd35a');if(got)text('Yangi uslub: '+got,x,300-60,52,'#8ff6ff')}}
 const HQ=()=>$('hq').textContent='Sifat: '+(U3?['past','o‘rta','yuqori'][Yadro.tier]:q>2?'4K':'HD');
@@ -937,7 +946,7 @@ text(nm(0)+' '+dots(wins[0]),40,108+F1,F1,'#fff','left');text(dots(wins[1])+' '+
 const s=Math.ceil(Math.max(0,N.clock)/60);text(s,800,45+T,T*1.5,s<11?'#ff7a5a':'#fff');if(rtt)text(Math.round(rtt)+' ms',800,45+T+34*hs,22*hs,rtt<60?'#8ff6a8':rtt<140?'#ffd35a':'#ff7a5a');
 if(combo>1)text(combo+' zarba!',N.me?1340:260,230,54,'#ffd35a');
 if(intro>0){text(intro>35?`${wins[0]+wins[1]+1}-raund`:'JANG!',800,380,intro>35?90:160,'#ffd98a');if(intro>35)text(`Siz ${N.me?'o‘ngdasiz':'chapdasiz'}`,800,455,46*Math.min(hs,1.3),'#8ff6ff')}
-if(state!=='fight'){if(slow>0)text(a.hp>0&&b.hp>0?'Vaqt tugadi':'K.O.',800,230,a.hp>0&&b.hp>0?110:170,'#ff5a4a');text(N.w<0?'Durang, raund qaytadan':state==='over'?(N.w===N.me?'G‘alaba!':'Raqib yutdi'):N.w===N.me?'Raund sizniki!':'Raund raqibniki',800,360,state==='over'?110:80,'#ffd98a')}
+if(state!=='fight'){if(slow>0)text(a.hp>0&&b.hp>0?'Vaqt tugadi':'K.O.',800,230,a.hp>0&&b.hp>0?110:170,'#ff5a4a');if(!(U3&&slow>0))text(N.w<0?'Durang, raund qaytadan':state==='over'?(N.w===N.me?'G‘alaba!':'Raqib yutdi'):N.w===N.me?'Raund sizniki!':'Raund raqibniki',800,raundY(),state==='over'?110:80,'#ffd98a')}
 else if(N.wait>45||!ws)text(!ws?'Aloqangiz uzildi, qayta ulanyapti…':room&&!room.on[1-N.me]?'Raqibning aloqasi uzildi, qaytishini kutyapmiz…':'Raqib kutilyapti…',800,470,50*Math.min(hs,1.3),'#ffd35a')}
 // O‘z jangchingiz tepasidagi belgi: bir xil qahramon tanlansa ham adashmaysiz.
 function mark(){const y=FL+P.y-400-Math.sin(tick/12)*5;g.fillStyle='#8ff6ff';g.strokeStyle='#04121a';g.lineWidth=4;g.beginPath();g.moveTo(P.x-17,y);g.lineTo(P.x+17,y);g.lineTo(P.x,y+22);g.closePath();g.stroke();g.fill()}
@@ -1014,7 +1023,7 @@ function loop(t){requestAnimationFrame(loop);ease(t-lastF);lastF=t;advance(NET?p
 // 3D ochilsa, 2D chizuvchi ishlamaydi. WebGL2 bo‘lmagan qurilmada yoki uch papkasi topilmasa, o‘yin eski ko‘rinishda davom etadi.
 if(D.v3!==1){D.v3=1;D.off=[];for(const k in L)L[k]=1}
 if(typeof Yadro!=='undefined'&&typeof THREE!=='undefined'&&!/[?&]2d\b/.test(location.search)){const zaif=matchMedia('(pointer:coarse)').matches,t=D.gq??(zaif?(navigator.deviceMemory||4)>=4&&(navigator.hardwareConcurrency||4)>=6?1:0:(navigator.hardwareConcurrency||4)>=6?2:1);U3=Yadro.init($('c3'),t);body.classList.toggle('u3',U3)}HQ();
-paint();requestAnimationFrame(loop);if(!comeBack()&&!D.seen)help();
+paint();requestAnimationFrame(loop);comeBack();
 </script>
 </body>
 </html>

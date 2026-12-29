@@ -145,6 +145,7 @@ if(f.sig==='boron'){if(f.st>=30&&!f.hot){const m=rangla(jism('quyun','quyun','qu
 if(f.sig==='tosh'&&f.hot&&f.st<=106&&birinchi('tq'+i)){halqa(x,.15,.2,'#ffd9a8',3,2,18);chang(x,18,'#c8a684',1.7);uch(30,x,.2,0,.18,{l:44,s:.1,t:3,c:'#a08060',g:.008,b:1},0,.18,0);yerIz(x,'yoriq',2.1,60,'#5a3a20','#ffcf9a');Ovoz.play('zilzila',{x:f.x})}
 if(f.sig==='b2'&&f.st>=22&&f.st<30&&birinchi('b2'+i)){halqa(x,.12,.2,'#ffd9a8',3.4,2.4,16);chang(x,18,null,1.7);uch(26,x,.2,0,.2,{l:40,s:.09,t:3,c:'#b08a60',g:.008,b:1},0,.16,0);yerIz(x,'yoriq',2.2,60,'#5a3a20','#ffcf9a');Ovoz.play('zilzila',{x:f.x})}
 if(f.sig==='j1'&&f.st>8&&f.st<34){uch(4,x-f.face*.4,1.9,0,.03,{l:20,s:.05,t:1,c:'#8ff2e0',h:3,r:.4,ry:.6},-f.face*.16);const m=rangla(jism('oy','oy','oy'),'#1f9a90','#e0fff8',f.hot?.3:1.1);m.position.set(x+f.face*.7,2.0,0);m.rotation.set(0,f.face>0?0:PI,0);m.scale.setScalar(1.15)}
+if(f.sig==='s1'&&f.st>=5&&f.st<12){const m=narsa('qalpoq'),h=J.hand[f.face>0?1:0];m.position.copy(h);m.rotation.set(0,T*4,f.face*.5);m.scale.setScalar(.45+.08*(f.st-5))}
 if(f.sig==='l1'&&f.st>=12&&f.st<30)soch(f,J);
 if(f.sig==='s2'&&f.st>=4&&f.st<=30){const m=rangla(jism('oy','oy','oy'),'#4a80ff','#ffffff',.8+.3*sin(T*30));m.position.set(x+f.face*.35,1.95,.1);m.rotation.set(0,f.face>0?0:PI,0);m.scale.set(1.15,1.5,1)}
 if(f.dig>.2){const m=narsa('dong'),q=f.st>80;m.position.set(x,-.05,.05);m.rotation.set(0,x*.7,0);const z=min(1,(f.dig-.2)*2)*(q?1.25+.08*sin(T*40):.95);m.scale.set(z,z*(q?1.35:1),z);uch(q?5:3.5,x,.35,.1,.06,{l:28,s:.05,t:1,c:'#ffd08a',h:1.3,g:.005,r:.55,ry:.1},0,.07);uch(1,x,.2,.2,.03,{l:34,s:.25,s2:.8,t:2,c:'#c8985a',a:.45,r:.5,ry:.05},0,.015,0);if(q)ogoh(x,'#ffcf6b',(f.st-80)/25,1.25)}
@@ -155,7 +156,7 @@ if(f.ice>0&&f.act==='hurt'){const m=rangla(jism('muz','muzbolak','muz',6),'#3aa8
 if(f.burn>0){uch(.7,x,y+1.6,.1,.02,{l:22,s:.2,s2:.03,c:'#ff6a1a',h:1.3,r:.34,ry:1},0,.05);yorit(x,y+1.8,1,'#ff6a1a',14)}
 if(f.slow>0&&random()<.5)uch(1,x,y+.4,.2,.02,{l:30,s:.12,s2:.4,t:2,c:'#d8b070',a:.4,r:.4,ry:.3},0,.01,0);
 if(f.twin>0&&random()<.6)uch(1,x-f.face*.85,1.6,-.2,.02,{l:26,s:.06,c:'#9a7bff',h:2.4,r:.3,ry:1},0,.02);
-if(f===P&&D.tayoq&&!fist&&!NET&&!(f.dig>.4)&&!train){const m=narsa('tayoq'),l=f.face>0?0:1,a=J.hand[l],w=J.world[Odam.side(l?1:-1)+Odam.FA];m.position.copy(a);const q=V().setFromMatrixColumn(w,1).normalize(),u=V(f.face*.5,.86,.1).lerp(q,.35).normalize();m.quaternion.setFromUnitVectors(V(0,1,0),u);m.scale.setScalar(1)}}
+if(i===0&&D.tayoq&&!fist&&!NET&&!(f.dig>.4)&&!train){const m=narsa('tayoq'),l=f.face>0?0:1,a=J.hand[l],w=J.world[Odam.side(l?1:-1)+Odam.FA];m.position.copy(a);const q=V().setFromMatrixColumn(w,1).normalize(),u=V(f.face*.5,.86,.1).lerp(q,.35).normalize();m.quaternion.setFromUnitVectors(V(0,1,0),u);m.scale.setScalar(1)}}
 let sochM=null;function soch(f,J){if(!sochM){const g=new THREE.CylinderGeometry(.05,.075,1,7,24,true);g.translate(0,.5,0);sochM=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:'#24110d',roughness:.7}));sochM.frustumCulled=false;sochM.castShadow=true;sochM.b=Float32Array.from(g.attributes.position.array);root.add(sochM)}sochM.visible=true;const r=(f.st<18?(f.st-11)/7:1-(f.st-18)/14)*4*f.face,a=J.head,P=sochM.geometry.attributes.position,b=sochM.b;for(let i=0;i<P.count;i++){const u=b[i*3+1],x=a.x+r*u,y=a.y-.15+(2.0-a.y)*u*u+sin(u*9+T*26)*.13*u*(1-u)*3;P.setXYZ(i,x+b[i*3]*.3,y+b[i*3]*(1.2-u*.5),b[i*3+2]*(1.2-u*.5)+sin(u*7+T*20)*.1*u)}P.needsUpdate=true;sochM.geometry.computeVertexNormals();uch(2,a.x+r,2.0,0,.04,{l:16,s:.05,t:1,c:'#ffb0dc',h:3})}
 
 // ---- o‘yindan kelgan voqealar ----
@@ -181,6 +182,6 @@ return{bor,ev,burst,osmon,init(sc,api){A=api;root=new THREE.Group();sc.add(root)
 joy(n,d){maydon=d;tozala()},tozala,
 kadr(d,t,fs,js,L2,c){dt=min(2.5,d);T=t;cam=c;kam=[.35,.65,1][A.tier];for(const k in om){om[k].n=0}lit=[];for(const c of chir){yorit(c.x,c.y,c.z,c.c,c.k);c.k*=.74**dt}chir=chir.filter(c=>c.k>1);if(sochM)sochM.visible=false;
 if(fs.length)for(let i=0;i<2;i++){const f=fs[i],J=js[i];if(!f||!J||J.qop)continue;jangchi(i,f,J)}else for(const s of st){s.iz.length=0;if(s.m)s.m.visible=false}
-if(fs.length)for(const h of haz)usul(h);entlar();chaqmoqlar();muddatli();ZA.kadr();ZN.kadr();
+if(fs.length&&!(state!=='fight'&&slow<=0))for(const h of haz)usul(h);entlar();chaqmoqlar();muddatli();ZA.kadr();ZN.kadr();
 for(const k in om){const o=om[k];for(let i=o.n;i<o.l.length;i++)o.l[i].visible=false}
 lit.sort((a,b)=>b[4]-a[4]);L2.forEach((l,i)=>{const q=lit[i];if(q){l.position.set(q[0],q[1],q[2]);l.color.copy(rang(q[3]));l.intensity+=(q[4]-l.intensity)*min(1,.6*dt)}else l.intensity*=.72**dt})}}})();

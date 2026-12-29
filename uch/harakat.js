@@ -49,7 +49,9 @@ if(k.ghost)s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>
 m.customProgramCacheKey=()=>'odam'+(k.ghost?1:0)+(k.mato?2:0);return m}
 
 function geometry(o){const g=new THREE.BufferGeometry(),A=(n,a,s,T=Float32Array)=>g.setAttribute(n,new THREE.BufferAttribute(new T(a),s));
-A('position',o.pos,3);A('normal',o.nor,3);A('color',o.col,3);A('mat',o.mat,4);A('glow',o.glow,2);A('skinIndex',o.si,4,Uint16Array);A('skinWeight',o.sw,4);g.setIndex(new THREE.BufferAttribute(new Uint32Array(o.idx),1));g.boundingSphere=new THREE.Sphere(V(0,1.7,0),6);return g}
+A('position',o.pos,3);A('normal',o.nor,3);A('color',o.col,3);A('mat',o.mat,4);A('glow',o.glow,2);A('skinIndex',o.si,4,Uint16Array);A('skinWeight',o.sw,4);g.setIndex(new THREE.BufferAttribute(new Uint32Array(o.idx),1));
+// qalpoq alohida bo‘lak: otilganda boshdan yechiladi
+if(o.qal){const [a,b]=o.qal,n=o.idx.length;g.addGroup(0,a,0);g.addGroup(a,b-a,1);if(n>b)g.addGroup(b,n-b,0)}g.boundingSphere=new THREE.Sphere(V(0,1.7,0),6);return g}
 
 // ---- suyak ramkasi ----
 const _x=V(),_y=V(),_z=V();
@@ -76,10 +78,14 @@ const EX={qtur:{y:46,p:66},xtur:{y:26,p:20,L:1,fr:.62,fl:-.1,hr:.4,hl:-.2},wtur:
 // usul -> [tayyorlanish, berish]; aylan: tayyorlanishda o‘z o‘qida aylanadi
 const CAST={nur:['kuch','otish'],temir:['nayza','ot'],qum:['kuch','y'],muz:['nayza','ot'],olov:['kuch','otish'],tun:['xoch','quloch'],chaq:['osmon','osmon'],tosh:['ulogt','m'],boron:['orqa','k'],kristall:['nayza','ot']};
 const ZOR={nur:['quloch','otish'],temir:['ulogt','yer'],qum:['quloch','otish',1],muz:['osmon','yer'],olov:['ulogt','yer'],tun:['xoch','quloch'],chaq:['osmon','yer'],tosh:['ulogt','yer'],boron:['quloch','otish',1],kristall:['quloch','otish']};
+// G‘alaba holatlari: kameraga qarab turadi. 0..3 qahramonlar (musht tepada, ta’zim, bilaklar, qalpoqqa qo‘l), 4 soyalar (qo‘l chalishtirgan)
+const GAL=[[[0,-153,2,-240,4,-302,-72,-222,-36,-192,64,-274,40,-326,-20,-84,-32,0,24,-84,36,0],{hl:.12,hr:.1,o:0}],[[0,-153,3,-236,8,-295,-46,-212,-5,-234,46,-212,5,-234,-14,-84,-20,0,16,-84,24,0],{hl:.4,hr:.4,o:3}],
+[[0,-150,0,-238,0,-300,-78,-240,-50,-304,78,-240,50,-304,-28,-82,-44,0,28,-82,44,0],{hl:.14,hr:.14,o:0}],[[-4,-152,-2,-238,2,-300,-70,-216,-34,-190,66,-262,26,-312,-22,-84,-34,0,20,-84,34,0],{hl:.2,hr:.1,o:1}],
+[[0,-152,0,-238,2,-300,-54,-206,20,-228,54,-206,-22,-220,-26,-83,-40,0,26,-83,40,0],{hl:.34,hr:.42,o:0}]];GAL.forEach(([p,e],i)=>{PX['gal'+i]=p;EX['gal'+i]={y:82,p:76,fl:.06,fr:.06,...e}});
 const KICKW={q:'qtur',x:'xtur',f3:'xtur',w:'wtur',m:'mtur',f2:'mtur'};
 const pose=n=>PX[n]||POSE[n]||POSE.idle,ext=n=>({...D3,...(E3[n]||EX[n]||{})});
 // Hozir qaysi holat va qanchalik tez: [nom, tezlik, aylanish (radian)]
-function want(f){const a=ATK[f.act],T=f.t;if(f.dead||f.hp<=0)return['ko',.2];
+function want(f){const a=ATK[f.act],T=f.t;if(f.dead||f.hp<=0)return['ko',.2];if(f.gal)return f.gal.t<12?['idle',.16]:['gal'+f.gal.n,.13];
 if(f.act==='hurt'){if(f.down)return T>f.stun-15?['sit',.22]:['ko',.26];return['hurt',.42]}
 if(a){const k=f.act,n=a.pose||k,sp=k==='z'||k==='cz'||k==='f1'||k==='cm'?1:0,w=KICKW[k];let r=0;if(sp)r=-2*PI*sm(1,a.at,T);if(k==='f3'||k==='cy'&&0)r=-2*PI*sm(1,a.at,T);
 if(T<a.at-2)return[w||(a.low?'sit':'idle'),.4,r,w?0:-.24];if(T<a.at+HITS+1)return[n,.62,r];return[a.low?'sit':'idle',.24]}
@@ -101,11 +107,12 @@ const front=(phi,up,out)=>{out.set(cos(phi),0,sin(phi));_q.setFromUnitVectors(UP
 function ik(A,B,l1,l2,pole,mid,str=1.06){_a.subVectors(B,A);let d=_a.length();const L=(l1+l2)*.998;if(d>L){const k=min(d,L*str)/L;if(d>L*str){_a.multiplyScalar(L*str/d);B.copy(A).add(_a);d=L*str}l1*=k;l2*=k}d=max(d,abs(l1-l2)+.02);_a.normalize();
 _b.subVectors(pole,A);_b.addScaledVector(_a,-_b.dot(_a));if(_b.lengthSq()<1e-6)_b.set(1,0,0).addScaledVector(_a,-_a.x);_b.normalize();const x=(l1*l1-l2*l2+d*d)/(2*d),h=Math.sqrt(max(0,l1*l1-x*x));mid.copy(A).addScaledVector(_a,x).addScaledVector(_b,h);return _b}
 const CACHE=new Map();
+const YOQ=new THREE.MeshBasicMaterial({visible:false});
 class Jangchi{
 constructor(def,c,q=1,key=''){this.def=def;this.b=def.b;this.c=c;this.J=O.joints(def.b);const k=key+'|'+q;let G=CACHE.get(k);if(!G||!key){const o=O.blank();o.q=q;def.make(o,def.b,c);if(c.mask)Qiyofa.mask(o,def.b,c);G=geometry(o);if(key){CACHE.set(k,G);if(CACHE.size>14){const z=CACHE.keys().next().value;CACHE.get(z).dispose();CACHE.delete(z)}}}
 this.geo=G;this.mat=material({rim:c.rim,hi:c.hi,trim:c.trim});this.inv=bind(def.b);this.bones=Array.from({length:O.BONES},()=>{const b=new THREE.Bone();b.matrixAutoUpdate=b.matrixWorldAutoUpdate=false;return b});this.world=this.bones.map(b=>b.matrixWorld);
 const id=this.inv,sk=new THREE.Skeleton(this.bones,id),mk=m=>{const s=new THREE.SkinnedMesh(G,m);s.bind(sk,new THREE.Matrix4());s.frustumCulled=false;s.castShadow=s.receiveShadow=true;return s};
-this.mesh=mk(this.mat);this.root=new THREE.Group();this.root.add(this.mesh);this.cloth=def.cloth(c).map(k=>new Mato(k,this));for(const k of this.cloth)this.root.add(k.mesh);
+this.mesh=mk(this.mat);this.yalang=G.groups.length?[this.mat,YOQ]:null;this.root=new THREE.Group();this.root.add(this.mesh);this.cloth=def.cloth(c).map(k=>new Mato(k,this));for(const k of this.cloth)this.root.add(k.mesh);
 this.tip=V();this.hand=[V(),V()];this.foot=[V(),V()];this.head=V();this.core=V();this.hist=[];this.reset()}
 reset(){this.s=null;this.spin=0;this.hit=V();this.hv=V();this.steps=[null,null];this.hp=null;this.flash=0;this.dis=0;this.settle=12}
 // f: o‘yindagi jangchi, dt: 60 kadrlik birlikda, o: {x,y: silliqlangan joy, look: raqib boshi, t}
@@ -160,6 +167,8 @@ const u=this.mat.userData.u;this.flash*=.72**dt;u.uFlash.value.setRGB(1,.75,.5).
 o.face=face;for(const m of this.cloth)m.step(dt,o,s);
 if(this.keep){this.hist.push(this.world.map(m=>m.clone()));if(this.hist.length>9)this.hist.shift()}}
 show(v){this.root.visible=v}
+// boshyalang: Sarvarning qalpog‘i otilgan payt
+qalpoq(v){if(!this.yalang)return;this.mesh.material=v?this.mat:this.yalang;for(const m of this.cloth)if(m.k.qal)m.mesh.visible=v}
 dispose(){this.mat.dispose();for(const k of this.cloth){k.mesh.geometry.dispose();k.mesh.material.dispose()}this.root.removeFromParent()}}
 
 // ---- mato: nuqtalar to‘ri (Verlet), gavdaga to‘qnashadi ----

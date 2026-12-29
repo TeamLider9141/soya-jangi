@@ -75,6 +75,13 @@ function egizak(i,J,f,on){let g=ghosts[i];if(!on){if(g)g.root.visible=false;J.ke
 if(!g){const mat=Harakat.material({ghost:.62,hi:'#9a7bff'}),bones=J.bones.map(()=>{const b=new THREE.Bone();b.matrixAutoUpdate=b.matrixWorldAutoUpdate=false;return b}),m=new THREE.SkinnedMesh(J.geo,mat);m.bind(new THREE.Skeleton(bones,J.inv),new THREE.Matrix4());m.frustumCulled=false;m.renderOrder=3;const root=new THREE.Group();root.add(m);sc.add(root);g=ghosts[i]={root,mat,bones}}
 g.root.visible=true;const h=J.hist[0],d=-f.face*.85;g.bones.forEach((b,j)=>{b.matrixWorld.copy(h[j]);b.matrixWorld.elements[12]+=d;b.matrixWorld.elements[14]-=.25});g.mat.userData.u.uGhost.value=.62*min(1,f.twin/40)}
 
+// ---- jang tugagach ----
+// O‘yin hisobi oxirgi zarbada to‘xtaydi. Ko‘rinish esa davom etadi: nusxa olinadi, usul va zarba holati o‘chiriladi, g‘olib o‘z g‘alaba holatiga o‘tadi.
+let gal=0;const TOZA={act:null,sig:null,t:0,st:0,y:0,low:false,leap:0,dig:0,dash:0,rush:0,arm:0,mir:0,safe:0,slow:0,ice:0,burn:0,twin:0,gal:null};
+function yakunda(i,f){if(gal<14||f.hp<=0)return f;const g=Object.assign(Object.create(f),TOZA),w=NET?NET.w===(i?1-NET.me:NET.me):true;if(w)g.gal={t:gal-14,n:NET||i===0?f.hero:boss()?0:4};return g}
+// Qalpoq qo‘lda yoki havoda bo‘lsa, boshda ko‘rinmaydi.
+const otilgan=f=>f.sig==='s1'&&f.st>=5&&f.st<=12||haz.some(h=>h.k==='hat'&&h.f===f);
+
 // ---- kamera ----
 // Ikkala jangchi doim kadrda. Yaqin kelganda kamera ham yaqinlashadi, uzoqlashganda ortga chekinadi.
 const sur={x:0,y:0};let yangiJoy=true;
@@ -83,7 +90,7 @@ if(!a){menuT+=dt/60;const y=.32+sin(menuT*.11)*.22,d=tik?7.4:6.6;A.set(tik?0:-1.
 else{const ax=a.sx,bx=b?b.sx:0,mid=(ax+bx)/2,gap=abs(ax-bx),top=max(a.sy,b?b.sy:0),shoh=!NET&&!fist&&!train&&boss()?.62:0,bor=(ochiq.r-ochiq.l)/box.w,ph=(ochiq.b-ochiq.t)/box.h,nW=max(gap+(tik?2.1:3.1),(gap+1.2)/bor*.85),need=max(nW/(2*th*asp),(3.6+shoh+top*(tik?.3:.8))/(2*th*ph));let d=min(tik?24:17.5,max(tik?6.4:7.2,need)),y=.10*sin(T*.21)+max(-.16,min(.16,-mid*.03));
 let ay=1.86+shoh*.5+top*.44+(d-8)*.05,cy=1.42+(d-8)*.1+top*.2;for(const f of[P,E])if(f&&f.sig==='zor'&&f.st<34)zor=f;
 if(slow>0&&state!=='fight'){const w=P.hp<=0?1:0,o=1-slow/90,u=w===0?a:b||a;A.set(mid*.6+u.sx*.4,tik?1.6:2.4,0);const g=(u.sx>mid?-1:1)*(.55+.5*o);d=max(tik?5.4:8.2,min(9,gap*.7+4.2))*fk;Q.set(A.x+sin(g)*d,1.0+o*.8,cos(g)*d);k=1-exp(-dt*.07)}
-else if(state==='over'&&!NET){const w=P.hp<=0?1:0,u=w===0?a:b||a,g=(w?-.35:.35)+sin(T*.25)*.18;d=(tik?5.8:6.7)*fk;A.set(u.sx-(tik?0:1.45),2.1,0);Q.set(A.x+sin(g)*d,1.35,cos(g)*d);k=1-exp(-dt*.035)}
+else if(state==='over'&&!NET){const w=P.hp<=0?1:0,u=w===0?a:b||a,g=(w?-.35:.35)+sin(T*.25)*.18;d=(tik?5.8:6.7)*fk;A.set(u.sx-(tik?0:1.45),tik?2.1:2.32,0);Q.set(A.x+sin(g)*d,1.35,cos(g)*d);k=1-exp(-dt*.035)}
 else if(intro>35&&!NET&&!fist&&!train&&wins[0]+wins[1]===0){const o=sm(boss()?170:125,40,intro),u=1-o;y=1.05*u;A.set((b.sx-(tik?0:1.3))*u+mid*o,1.86+.35*u,0);const z=d*(o)+(boss()?6.6:6.0)*fk*u;Q.set(A.x-sin(y)*z,cy*o+.85*u,cos(y)*z);if(snap){at.copy(A);pos.copy(Q);snap=false}k=1-exp(-dt*.16)}
 else{if(zor){const u=zor===P?a:b||a,e=sm(0,16,zor.st);A.set(mid+(u.sx-mid)*.45*e,ay,0);d*=1-.16*e;y+=(u.sx<mid?-1:1)*-.22*e;cy-=.45*e}else A.set(mid,ay,0);if(top>1)k=1-exp(-dt*.16);Q.set(A.x+sin(y)*d,max(.55,cy),cos(y)*d);if(gap<2.6&&slow>0)k*=.6}}
 if(snap){at.copy(A);pos.copy(Q);snap=false}else{at.lerp(A,k);pos.lerp(Q,k)}
@@ -103,16 +110,16 @@ sc.fog.density=L.fog?sahna.d.fog[1]:0;if(sahna.mist)sahna.mist.visible=!!L.fog&&
 if(tier<2){sahna.g.children[0].castShadow=false}
 // chaqmoq chaqnashi
 if(sahna.d.chaq){if(!sahna.next)sahna.next=T+2;if(T>sahna.next){sahna.next=T+3+Math.random()*6;sahna.fl=1;Effekt.osmon();if(P&&state==='fight')Ovoz.play('guldur',{k:.35})}sahna.fl=max(0,(sahna.fl||0)-.06*dt);u.uFl.value=sahna.fl*(sin(T*70)>-.2?1:.3)}else u.uFl.value=0;
-let a=null,b=null;const wind=sahna.d.yel||.6;
+let a=null,b=null,ks=[];const wind=sahna.d.yel||.6;
 if(menuda){const w={def:Qiyofa.HERO[D.hero],c:qahr(D.hero,lookOf(D.hero)),k:'q'+D.hero+lookOf(D.hero).top};a=ol(0,w);if(slots[1])slots[1].show(false);egizak(0,a,null,false);MF.hero=D.hero;MF.s=HSIZE[D.hero];MF.sty=D.style;a.sx=H>W*1.05?0:.35;a.sy=0;a.show(true);a.update(MF,dt,{x:800+a.sx*100,y:0,t:T,wind,look:_v.set(6,2.4,3)});oldindan()}
-else{bosh=0;const fs=[P,E];for(let i=0;i<2;i++){const f=fs[i];if(train&&i===1){if(slots[1])slots[1].show(false);continue}
-const J=ol(i,kim(i,f));if(J.px===null||abs(J.px-f.x)>260||J.of!==f&&!NET){J.px=f.x;J.py=f.y;if(J.of!==f&&!NET)J.reset();J.of=f}const k=min(1,1-(1-.62)**dt);J.px+=(f.x-J.px)*k;J.py+=(f.y-J.py)*min(1,k*1.2);J.sx=wx(J.px);J.sy=max(0,-J.py/100);J.show(true)}
+else{bosh=0;gal=state==='fight'?0:gal+dt;const fs=[P,E],bo=fs.map(f=>!(state!=='fight'&&slow<=0)&&otilgan(f));fs.forEach((f,i)=>fs[i]=yakunda(i,f));ks=fs;for(let i=0;i<2;i++){const f=fs[i];if(train&&i===1){if(slots[1])slots[1].show(false);continue}
+const J=ol(i,kim(i,f));if(J.px===null||abs(J.px-f.x)>260||J.of!==(i?E:P)&&!NET){J.px=f.x;J.py=f.y;if(J.of!==(i?E:P)&&!NET)J.reset();J.of=i?E:P}J.qalpoq(!bo[i]);const k=min(1,1-(1-.62)**dt);J.px+=(f.x-J.px)*k;J.py+=(f.y-J.py)*min(1,k*1.2);J.sx=wx(J.px);J.sy=max(0,-J.py/100);J.show(true)}
 a=slots[0];b=train?null:slots[1];if(b)b.show(true);
-for(let i=0;i<2;i++){const f=fs[i],J=i?b:a;if(!J)continue;const o=i?a:b;J.update(f,dt,{x:J.px,y:J.py,t:T,wind:wind+(f.sig==='boron'?3:0),look:o?o.head:_v.set(2,2.6,0),from:Math.sign(f.x-fs[1-i].x)||-f.face});
+for(let i=0;i<2;i++){const f=fs[i],J=i?b:a;if(!J)continue;const o=i?a:b;J.update(f,dt,{x:J.px,y:J.py,t:T,wind:wind+(f.sig==='boron'?3:0),look:f.gal?_v.copy(cam.position):o?o.head:_v.set(2,2.6,0),from:Math.sign(f.x-fs[1-i].x)||-f.face});
 const m=J.mesh;m.visible=!(f.safe>0&&!f.down&&T*20%2<.8);egizak(i,J,f,f.twin>0)}
 if(qop){const sw=E.act==='hurt'?sin(E.t/3)*.35*exp(-E.t*.04):sin(T)*.012;qop.bag.rotation.z=sw*(E.x>P.x?1:-1);qop.root.position.x=wx(E.x);b={sx:wx(E.x),sy:0,qop:1}}}
 kamera(dt,menuda?null:a,b);kx+=(at.x-kx)*1;key.position.copy(key.o).multiplyScalar(1.7);key.position.x+=kx;key.target.position.set(kx,0,-1);const px=19/key.shadow.mapSize.x;key.position.x=Math.round(key.position.x/px)*px;key.target.position.x=key.position.x-key.o.x*1.7;rim.position.set(kx+(sahna.d.key[2][0]>0?-5:5),5.5,-7);rim.target.position.set(kx,1.5,0);skyMesh.position.copy(cam.position);
-flash*=.82**dt;Effekt.kadr(dt,T,menuda?[]:[P,E],[a,b],fxl,cam);
+flash*=.82**dt;Effekt.kadr(dt,T,ks,[a,b],fxl,cam);
 if(PF)PF();
 const post=SF[tier].post&&rt;R.setRenderTarget(post?rt:null);R.render(sc,cam);if(post)yakun();moslash(ms)}
 const MF={x:800,y:0,face:1,act:null,sig:null,t:0,st:0,hp:100,s:1,hero:0,sty:'nur',stun:0};
