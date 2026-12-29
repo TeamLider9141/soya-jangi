@@ -41,7 +41,11 @@ for(let i=0;i<4;i++){const l=new THREE.PointLight('#fff',0,11,1.8);tors.push(l)}
 skyMesh=new THREE.Mesh(new THREE.SphereGeometry(1,32,20),Sahna.skyM);skyMesh.frustumCulled=false;skyMesh.renderOrder=-5;sc.add(skyMesh);postInit();sifat(t);Effekt.init(sc,api);
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();ok=false});cv.addEventListener('webglcontextrestored',()=>location.reload());ok=true;return true}
 function sifat(t){tier=t;scale=1;const s=SF[t];key.shadow.mapSize.set(s.sh,s.sh);if(key.shadow.map){key.shadow.map.dispose();key.shadow.map=null}tors.forEach((l,i)=>{if(i<s.tor)sc.add(l);else l.removeFromParent()});for(let i=0;i<2;i++)yop(i);sahnaN=-1;W=0;olcham()}
-function olcham(){const w=innerWidth,h=innerHeight,c=document.getElementById('c').getBoundingClientRect(),b=document.body.classList.contains('fight')?{x:c.left,y:c.top,w:c.width,h:c.height}:{x:0,y:0,w,h};
+// ochiq: panel bilan tugmalar orasidagi ochiq maydon (oynadagi piksellarda). Jangchilar shu yerga sig‘adi.
+const ochiq={l:0,r:1,t:0,b:1},rect=i=>document.getElementById(i).getBoundingClientRect();
+function olcham(){const w=innerWidth,h=innerHeight,B=document.body.classList,jang=B.contains('fight'),c=jang&&rect('box'),b=jang?{x:c.left,y:c.top,w:c.width,h:c.height}:{x:0,y:0,w,h};
+Object.assign(ochiq,{l:0,r:w,t:b.y+b.h*.1,b:h});if(jang&&!B.contains('over')){const m=rect('mv'),a=rect('atk');if(a.height>0&&m.height>0){if(B.contains('touch')&&w>h){ochiq.l=m.right;ochiq.r=a.left}else ochiq.b=min(m.top,a.top)}}
+
 if(w!==W||h!==H||cv.sc!==scale){W=w;H=h;cv.sc=scale;const d=min(devicePixelRatio||1,SF[tier].dpr)*scale;R.setPixelRatio(d);R.setSize(w,h,false);postSize(max(2,w*d|0),max(2,h*d|0))}box=b}
 
 // ---- maydon ----
@@ -73,17 +77,20 @@ g.root.visible=true;const h=J.hist[0],d=-f.face*.85;g.bones.forEach((b,j)=>{b.ma
 
 // ---- kamera ----
 // Ikkala jangchi doim kadrda. Yaqin kelganda kamera ham yaqinlashadi, uzoqlashganda ortga chekinadi.
-function kamera(dt,a,b){const asp=box.w/box.h,tik=H>W*1.05,fov=36*PI/180,th=Math.tan(fov/2);let A=want.a,Q=want.p,k=1-exp(-dt*.09),zor=null;
+const sur={x:0,y:0};let yangiJoy=true;
+function kamera(dt,a,b){const asp=box.w/box.h,tik=H>W*1.05,fov=(tik&&a?22:36)*PI/180,fk=tik&&a?1.25:1,th=Math.tan(fov/2);let A=want.a,Q=want.p,k=1-exp(-dt*.09),zor=null;
 if(!a){menuT+=dt/60;const y=.32+sin(menuT*.11)*.22,d=tik?7.4:6.6;A.set(tik?0:-1.35,tik?1.25:1.85,0);Q.set(A.x+sin(y)*d,1.55+sin(menuT*.17)*.15,cos(y)*d);k=1-exp(-dt*.05)}
-else{const ax=a.sx,bx=b?b.sx:0,mid=(ax+bx)/2,gap=abs(ax-bx),top=max(a.sy,b?b.sy:0),shoh=!NET&&!fist&&!train&&boss()?.62:0,nW=gap+(tik?2.1:3.1),need=max(nW/(2*th*asp),tik?0:(4.3+shoh+top*.95)/(2*th));let d=min(17.5,max(tik?5.2:7.2,need)),y=.10*sin(T*.21)+max(-.16,min(.16,-mid*.03));
+else{const ax=a.sx,bx=b?b.sx:0,mid=(ax+bx)/2,gap=abs(ax-bx),top=max(a.sy,b?b.sy:0),shoh=!NET&&!fist&&!train&&boss()?.62:0,bor=(ochiq.r-ochiq.l)/box.w,ph=(ochiq.b-ochiq.t)/box.h,nW=max(gap+(tik?2.1:3.1),(gap+1.2)/bor*.85),need=max(nW/(2*th*asp),(3.6+shoh+top*(tik?.3:.8))/(2*th*ph));let d=min(tik?24:17.5,max(tik?6.4:7.2,need)),y=.10*sin(T*.21)+max(-.16,min(.16,-mid*.03));
 let ay=1.86+shoh*.5+top*.44+(d-8)*.05,cy=1.42+(d-8)*.1+top*.2;for(const f of[P,E])if(f&&f.sig==='zor'&&f.st<34)zor=f;
-if(slow>0&&state!=='fight'){const w=P.hp<=0?1:0,o=1-slow/90,u=w===0?a:b||a;A.set(mid*.6+u.sx*.4,1.5,0);const g=(u.sx>mid?-1:1)*(.55+.5*o);d=max(5.4,min(8.2,gap*.7+4.2))*(tik?1.05:1);Q.set(A.x+sin(g)*d,1.0+o*.8,cos(g)*d);k=1-exp(-dt*.07)}
-else if(state==='over'&&!NET){const w=P.hp<=0?1:0,u=w===0?a:b||a,g=(w?-.35:.35)+sin(T*.25)*.18;d=tik?6.4:5.8;A.set(u.sx+(tik?0:sin(g)*.2),1.95,0);Q.set(u.sx+sin(g)*d,1.35,cos(g)*d);k=1-exp(-dt*.035)}
-else if(intro>35&&!NET&&!fist&&!train&&wins[0]+wins[1]===0){const o=sm(boss()?170:125,40,intro),u=1-o;y=1.05*u;A.set(b.sx*u+mid*o,1.86+.35*u,0);const z=d*(o)+(boss()?6.6:6.0)*u;Q.set(A.x-sin(y)*z,cy*o+.85*u,cos(y)*z);if(snap){at.copy(A);pos.copy(Q);snap=false}k=1-exp(-dt*.16)}
+if(slow>0&&state!=='fight'){const w=P.hp<=0?1:0,o=1-slow/90,u=w===0?a:b||a;A.set(mid*.6+u.sx*.4,1.5,0);const g=(u.sx>mid?-1:1)*(.55+.5*o);d=max(5.4,min(8.2,gap*.7+4.2))*fk;Q.set(A.x+sin(g)*d,1.0+o*.8,cos(g)*d);k=1-exp(-dt*.07)}
+else if(state==='over'&&!NET){const w=P.hp<=0?1:0,u=w===0?a:b||a,g=(w?-.35:.35)+sin(T*.25)*.18;d=5.8*fk;A.set(u.sx+(tik?0:sin(g)*.2),1.95,0);Q.set(u.sx+sin(g)*d,1.35,cos(g)*d);k=1-exp(-dt*.035)}
+else if(intro>35&&!NET&&!fist&&!train&&wins[0]+wins[1]===0){const o=sm(boss()?170:125,40,intro),u=1-o;y=1.05*u;A.set(b.sx*u+mid*o,1.86+.35*u,0);const z=d*(o)+(boss()?6.6:6.0)*fk*u;Q.set(A.x-sin(y)*z,cy*o+.85*u,cos(y)*z);if(snap){at.copy(A);pos.copy(Q);snap=false}k=1-exp(-dt*.16)}
 else{if(zor){const u=zor===P?a:b||a,e=sm(0,16,zor.st);A.set(mid+(u.sx-mid)*.45*e,ay,0);d*=1-.16*e;y+=(u.sx<mid?-1:1)*-.22*e;cy-=.45*e}else A.set(mid,ay,0);if(top>1)k=1-exp(-dt*.16);Q.set(A.x+sin(y)*d,max(.55,cy),cos(y)*d);if(gap<2.6&&slow>0)k*=.6}}
 if(snap){at.copy(A);pos.copy(Q);snap=false}else{at.lerp(A,k);pos.lerp(Q,k)}
-const t=titr=max(titr*.86**dt,shake*.0042);cam.position.copy(pos);cam.position.x+=sin(T*83)*t;cam.position.y+=sin(T*97+1)*t*.8;cam.fov=36;cam.aspect=box.w/box.h;_v.copy(at);_v.y+=sin(T*71)*t*.6;cam.lookAt(_v);cam.rotateZ(sin(T*61)*t*.03);
-cam.setViewOffset(box.w,box.h,-box.x,-box.y-(tik&&a?box.h*.42:0),W,H);cam.updateMatrixWorld();dim+=((zor?.75:0)-dim)*.12*dt;aber+=(((zor&&zor.st>8?.004:0)+min(.008,max(0,shake-8)*.0005))-aber)*min(1,.35*dt)}
+const t=titr=max(titr*.86**dt,shake*.0042);cam.position.copy(pos);cam.position.x+=sin(T*83)*t;cam.position.y+=sin(T*97+1)*t*.8;cam.fov=fov*180/PI;cam.aspect=box.w/box.h;_v.copy(at);_v.y+=sin(T*71)*t*.6;cam.lookAt(_v);cam.rotateZ(sin(T*61)*t*.03);
+let sx=0,sy=0;if(a){const p=box.h/(2*th*max(3,pos.distanceTo(at))),oy=box.y+box.h/2+1.86*p;sy=tik?(ochiq.t+box.h*.08+ochiq.b)/2+1.8*p-oy:min(0,ochiq.b-9-oy);sx=((ochiq.l+ochiq.r)/2-(box.x+box.w/2))*.7}
+if(yangiJoy){sur.x=sx;sur.y=sy;yangiJoy=false}else{sur.x+=(sx-sur.x)*min(1,.15*dt);sur.y+=(sy-sur.y)*min(1,.15*dt)}
+cam.setViewOffset(box.w,box.h,-box.x-sur.x,-box.y-sur.y,W,H);cam.updateMatrixWorld();dim+=((zor?.75:0)-dim)*.12*dt;aber+=(((zor&&zor.st>8?.004:0)+min(.008,max(0,shake-8)*.0005))-aber)*min(1,.35*dt)}
 const _p=new THREE.Matrix4();
 // 3D nuqta -> 1600x900 tuvaldagi joy
 function nuqta(x,y,z=0){_w.set(x,y,z).project(cam);return[((_w.x+1)/2*W-box.x)/box.w*1600,((1-_w.y)/2*H-box.y)/box.h*900]}
@@ -118,4 +125,4 @@ if(!s.J||s.k!==k){if(s.J)s.J.dispose();s.k=k;s.J=new Harakat.Jangchi(Qiyofa.HERO
 s.f=s.f||{...MF};Object.assign(s.f,{face:i?-1:1,s:HSIZE[hero],sig:ready?'zirh':null,st:20});s.J.update(s.f,1,{x:800,y:0,t:T,wind:.5,look:_v.set(i?-6:6,2.6,2.5)});s.c.aspect=w/h;s.c.position.set(i?-1.2:1.2,1.9,7.2);s.c.lookAt(0,1.72,0);s.c.updateProjectionMatrix();
 const d=R.getPixelRatio(),a=w/d,b=h/d;R.setRenderTarget(null);R.setScissorTest(true);R.setViewport(0,0,a,b);R.setScissor(0,0,a,b);const cc=R.getClearColor(new THREE.Color()).clone();R.setClearColor('#10163c',1);R.clear();R.render(s.S,s.c);R.setClearColor(cc,1);R.setScissorTest(false);R.setViewport(0,0,W,H);ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,w,h);ctx.globalAlpha=on?1:.25;ctx.drawImage(cv,0,cv.height-h,w,h,0,0,w,h);ctx.globalAlpha=1}
 const api={flash(c,k){flashC.set(c);flash=max(flash,k)},slots,nuqta,get tier(){return tier},get cam(){return cam}};
-return{init,kadr,nuqta,namoyish,sifat,yangi(){snap=true;Effekt.tozala();for(const s of slots)if(s)s.px=null},get tier(){return tier},get ok(){return ok},get scale(){return scale},get R(){return R},slots,api,get cam(){return cam},get sc(){return sc}}})();
+return{init,kadr,nuqta,namoyish,sifat,get past(){return(ochiq.b-box.y)/box.h*900},yangi(){snap=yangiJoy=true;Effekt.tozala();for(const s of slots)if(s)s.px=null},get tier(){return tier},get ok(){return ok},get scale(){return scale},get R(){return R},slots,api,get cam(){return cam},get sc(){return sc}}})();
