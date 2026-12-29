@@ -18,7 +18,8 @@ canvas{position:fixed;display:block;left:calc((100vw - var(--cw))/2);top:var(--c
 body:not(.fight) canvas{inset:0;width:100%;height:100%;object-fit:cover}
 #box{position:fixed;visibility:hidden;pointer-events:none;left:calc((100vw - var(--cw))/2);top:var(--ct);width:var(--cw);height:var(--ch)}
 #c3{display:none}body.u3 #c3{display:block}body.u3 :is(#c,#c3){inset:0;width:100vw;height:var(--vh);object-fit:fill}
-body.u3 #turn{display:none}
+body.u3 #turn{display:none!important}
+@media(orientation:landscape){body.u3.over #res{left:calc((100vw - var(--cw))/2 + var(--cw)*.294)}}
 button{font:inherit;color:inherit;padding:12px 16px;border:1px solid #c79a4a;border-radius:10px;background:var(--indigo);cursor:pointer;touch-action:manipulation}
 button:active{background:#c79a4a;color:#111}
 button:disabled{opacity:.6;cursor:default}
@@ -665,8 +666,10 @@ const F=32*hs,T=36*Math.min(hs,1.5),dots=n=>'●'.repeat(n)+'○'.repeat(2-n);
 text('Siz '+dots(wins[0]),40,108+F,F,'#fff','left');text(dots(wins[1])+' '+(foe[0]),1560,108+F,F,'#fff','right');text(train?'Mashq joyi':fist?'Musht jangi':level+'-bosqich',800,39+T*.8,T);if(!U3)text(D.coin+' tanga',800,39+T*.8+44*hs,30*hs,'#ffd35a');
 if(combo>1)text(combo+' zarba!',260,230,54,'#ffd35a')}
 meters();
-if(NET);else if(intro>0)text(intro>35?(fist?'Musht jangi':foe[0]):'JANG!',800,380,intro>35?90:160,'#ffd98a');
-if(P&&!NET&&!fist&&!train&&intro>35){const z=Math.min(hs,1.3);text(`${land().n}, ${level}-bosqich`,800,240,40*z,'#ffe9b0');text(level===100?'Hamma uslubni biladi':`${STY[E.sty].n} uslubi, ${E.ty.n}`,800,455,44*z,foe[1]);if(tier()<3&&(level===1||level===4))text(level===1?'3 zarba tegsa, 1-usul ochiladi':'Yangi: 5 zarbada 2-usul',800,510,34*z);else if(level===7)text('Yangi: 10 zarbada Zo‘r zarba',800,510,34*z)}
+// 3D kirishda kamera qirolni o‘ng tomonga oladi, yozuv chapda turadi va yuzini yopmaydi.
+const ix=U3&&intro>35&&!wins[0]&&!wins[1]&&innerWidth>innerHeight?800-250*Math.min(1,Math.max(0,(intro-35)/60)):800;
+if(NET);else if(intro>0)text(intro>35?(fist?'Musht jangi':foe[0]):'JANG!',ix,380,intro>35?90:160,'#ffd98a');
+if(P&&!NET&&!fist&&!train&&intro>35){const z=Math.min(hs,1.3);text(`${land().n}, ${level}-bosqich`,ix,240,40*z,'#ffe9b0');text(level===100?'Hamma uslubni biladi':`${STY[E.sty].n} uslubi, ${E.ty.n}`,ix,455,44*z,foe[1]);if(tier()<3&&(level===1||level===4))text(level===1?'3 zarba tegsa, 1-usul ochiladi':'Yangi: 5 zarbada 2-usul',ix,510,34*z);else if(level===7)text('Yangi: 10 zarbada Zo‘r zarba',ix,510,34*z)}
 if(said&&state==='fight'&&!intro){if(--said.life<=0)said=null;else{g.globalAlpha=Math.min(1,said.life/20);const z=Math.min(hs,1.3),col=said.c||foe[1];g.font=`bold ${32*z}px Georgia`;const tw=g.measureText(said.tip).width,box=(w,y,h)=>{g.fillStyle='#050817c8';g.beginPath();g.roundRect(800-w/2,y,w,h*z,14);g.fill()};
 // Kichik ekranda bu joyni pauza tugmasi yopadi: usul nomi va maslahat tugma ostida, bitta qatorda chiqadi.
 if(U3||tipY>205){if(U3)tipY=innerWidth>innerHeight?196:tipY;const z=U3?Math.min(hs,1.3)*.82:Math.min(hs,1.3);g.font=`bold ${32*z}px Georgia`;const tw=g.measureText(said.tip).width;const n=said.n+(said.tip?'. ':''),a=g.measureText(n).width,x=800-(a+tw)/2;box(a+tw+48,tipY,54*z/Math.min(hs,1.3));text(n,x,tipY+38*z,32*z,col,'left');text(said.tip,x+a,tipY+38*z,32*z,'#fff','left')}
@@ -674,7 +677,8 @@ else{box(Math.max(380*z,tw+60),200,said.tip?104:62);text(said.n,800,200+44*z,42*
 if(NET)return;
 if(slow>0&&state!=='fight')text('K.O.',800,230,170,'#ff5a4a');
 if(state==='pause')text(E.hp<=0?'Raund sizniki!':'Raund soyaniki',800,360,80);
-if(state==='over'){text(wins[0]===2?'G‘alaba!':'Soya yengdi',800,360,110,'#ffd98a');if(prize)text('+'+prize+' tanga',800,440,48,'#ffd35a');if(got)text('Yangi uslub: '+got,800,300-60,52,'#8ff6ff')}}
+// 3D da avval K.O., keyin natija: g‘olib o‘ngda turadi, yozuv va tugmalar chapda.
+if(state==='over'&&!(U3&&slow>0)){const x=U3&&innerWidth>innerHeight?470:800;text(wins[0]===2?'G‘alaba!':'Soya yengdi',x,360,110,'#ffd98a');if(prize)text('+'+prize+' tanga',x,440,48,'#ffd35a');if(got)text('Yangi uslub: '+got,x,300-60,52,'#8ff6ff')}}
 const HQ=()=>$('hq').textContent='Sifat: '+(U3?['past','o‘rta','yuqori'][Yadro.tier]:q>2?'4K':'HD');
 $('hq').onclick=()=>{if(U3){Yadro.sifat(D.gq=(Yadro.tier+1)%3);save()}else{q=q>2?1.2:2.4;paint()}HQ()};
 if(document.fullscreenEnabled)$('fs').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().then(()=>body.classList.contains('touch')&&screen.orientation.lock('landscape')).catch(()=>{});else $('fs').remove();
