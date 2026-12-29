@@ -44,7 +44,7 @@ jobs:
         run: |
           $dir = 'C:\Новая папка (1)\soya jangi'
           New-Item $dir -ItemType Directory | Out-Null
-          Copy-Item soya-jangi.html, soya-server $dir -Recurse
+          Copy-Item soya-jangi.html, uch, soya-server $dir -Recurse
           $env:PORT = '3001'
           Start-Process "$dir\soya-server\ishga-tushirish.bat"
           node .github/sinov.mjs 3001 90

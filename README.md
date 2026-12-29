@@ -36,7 +36,7 @@ Bir vaqtda ko‘p juftlik o‘ynay oladi, har birining o‘z xonasi bor. Server 
 
 Telefonda ochilmasa, ko‘pincha sabab kompyuterning himoya devori (firewall). Windows uchun yechim [WINDOWS.txt](soya-server/WINDOWS.txt) faylida, Linuxda `ufw` yoqilgan bo‘lsa: `sudo ufw allow 3000/tcp`.
 
-Yolg‘iz o‘ynash uchun server kerak emas: `soya-jangi.html` faylini brauzerda oching.
+Yolg‘iz o‘ynash uchun server kerak emas: `soya-jangi.html` faylini brauzerda oching. `uch` papkasi uning yonida tursin, aks holda o‘yin eski 2D ko‘rinishda ochiladi.
 
 ## Tugmalar
 
@@ -71,5 +71,8 @@ Jon, tezlik va zarba yig‘indisi hammada 400: biri ko‘p bo‘lsa, boshqasi sh
 
 ## Tuzilishi
 
-- `soya-jangi.html`: butun o‘yin bitta faylda.
+- `soya-jangi.html`: o‘yin hisobi, menyu, panel va 2D zaxira ko‘rinish.
+- `uch/`: 3D ko‘rinish. Jangchilar, 10 ta maydon, ob-havo, zarba ta’sirlari, tovush va musiqa kod bilan yasaladi, tayyor model yoki rasm yo‘q.
+  - `odam.js`, `qiyofa.js`: gavda va kiyimlar; `harakat.js`: harakat va mato; `sahna.js`: maydonlar; `effekt.js`: zarbalar; `ovoz.js`: tovush va musiqa; `yadro.js`: kamera, yorug‘lik va sifat.
+  - `three.js`: [three.js](https://threejs.org) r170, MIT litsenziyasi (`three-litsenziya.txt`).
 - `soya-server/`: ikki kishilik rejim serveri (Node.js). Port, internetga qo‘yish va jurnal haqida: [soya-server/README.md](soya-server/README.md).

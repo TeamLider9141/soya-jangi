@@ -10,6 +10,9 @@ let health;
 for (const end = Date.now() + wait * 1000; !health && Date.now() < end;) health = await fetch(url + '/health').then(r => r.text()).catch(() => sleep(1000));
 assert.match(health ?? 'server yoqilmadi', /^ok/);
 assert.equal(await (await fetch(url)).text(), readFileSync(new URL('../soya-jangi.html', import.meta.url), 'utf8'), 'sahifa repodagidan farq qiladi');
+// 3D qatlam fayllari: birortasi yetib bormasa, o‘yin 2D ko‘rinishda ochilib qoladi
+for (const [, file] of readFileSync(new URL('../soya-jangi.html', import.meta.url), 'utf8').matchAll(/<script src="(uch\/[^"]+)"/g))
+  assert.equal(await (await fetch(`${url}/${file}`)).text(), readFileSync(new URL('../' + file, import.meta.url), 'utf8'), file + ' repodagidan farq qiladi');
 
 const open = () => new Promise((ok, no) => { const w = new WebSocket(url.replace('http', 'ws') + '/ws'); w.onopen = () => ok(w); w.onerror = no });
 const next = (w, type) => new Promise(ok => w.addEventListener('message', function on(e) {

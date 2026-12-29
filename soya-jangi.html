@@ -643,7 +643,7 @@ const joyi=(x,y,z)=>Yadro.nuqta((x-800)/100,(FL-y)/100,z);
 function draw3(){preview();Yadro.kadr();if(slow>0)slow--;fit();if(!P)return;
 const z=Math.min(1.5,hs);
 if(state==='fight')for(const f of [P,E]){if(train&&f===E)continue;const J=Yadro.slots[f===P?0:1];if(!J)continue;const [x,y]=Yadro.nuqta(J.sx,0,.55);for(let i=0;i<BREATH;i++)dot(x+(i-1.5)*19*z,Math.min(y+20*z,Yadro.past-11),6*z,f.br<=0?'#ff5a4a':i<f.br?'#ffd35a':'#0009');
-if(f.act==='hurt'&&!f.down&&f===P&&f.ch>=2&&opp(f).cmb>1&&!(f.ice>0)){const [a,b]=Yadro.nuqta(J.sx,J.sy+4,0);text(body.classList.contains('touch')?'To‘siq: qutulish':'X: qutulish',Math.max(190,Math.min(1410,a)),Math.max(190,b),38*z,'#8ff6ff')}
+if(f.act==='hurt'&&!f.down&&f===P&&f.ch>=2&&opp(f).cmb>1&&!(f.ice>0)){const [a,b]=Yadro.nuqta(J.sx,J.sy+4,0);text(body.classList.contains('touch')?'To‘siq: qutulish':'X: qutulish',Math.max(190,Math.min(1410,a)),Math.max(275,b),38*z,'#8ff6ff')}
 if(NET&&f===P){const [a,b]=Yadro.nuqta(J.sx,J.sy+3.95+Math.sin(tick/12)*.05,0);g.fillStyle='#8ff6ff';g.strokeStyle='#04121a';g.lineWidth=4;g.beginPath();g.moveTo(a-17*z,b);g.lineTo(a+17*z,b);g.lineTo(a,b+22*z);g.closePath();g.stroke();g.fill()}}
 for(const o of pops){o.y-=1.5;o.life--;let [x,y]=joyi(o.x,o.y,.4);y=Math.max(y,215-(46-o.life)*.7);const big=typeof o.n==='number',t=big?Math.max(1,1+(o.life-38)*.12):1;g.globalAlpha=Math.max(0,Math.min(1,o.life/20));text(o.n,x,y,(o.s||(o.n>20?84:big?56:46))*t*z,o.c||(o.s?'#cfe9ff':o.n>20?'#ff9a4a':'#ffd35a'))}g.globalAlpha=1;pops=pops.filter(o=>o.life>0)}
 function draw(){

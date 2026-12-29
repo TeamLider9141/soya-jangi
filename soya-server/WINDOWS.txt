@@ -23,9 +23,10 @@ powershell -c "irm https://raw.githubusercontent.com/TeamLider9141/soya-jangi/ma
       Hamma oynada Next, keyin Install, oxirida Finish.
       "Automatically install the necessary tools" belgisini qo‘ymang, u kerak emas.
 
-   2. Fayllarni fleshkada yoki zip qilib o‘tkazing. Ikkalasi bitta papkada, yonma-yon tursin:
+   2. Fayllarni fleshkada yoki zip qilib o‘tkazing. Uchalasi bitta papkada, yonma-yon tursin:
 
          C:\soya\soya-jangi.html
+         C:\soya\uch\
          C:\soya\soya-server\
 
       Zip bo‘lsa, avval chiqaring: o‘ng tugma, "Extract All" ("Извлечь все").
@@ -92,6 +93,7 @@ BOSHQA XATOLAR
 
    "Node.js topilmadi"           2-usulning 1-qadamini bajaring. O‘rnatgan bo‘lsangiz, kompyuterni qayta yoqing.
    "soya-jangi.html topilmadi"   2-usulning 2-qadamidagi joylashuvni tekshiring.
+   O‘yin 2D ko‘rinishda ochildi  uch papkasi soya-jangi.html yonida emas, o‘sha yerga qo‘ying.
    "3000-port band"              Server boshqa oynada ochiq, o‘shani yoping.
 
 
